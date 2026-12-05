@@ -1,0 +1,43 @@
+---
+name: two-axis-review
+description: The xp-team spec review (QA) and standards review (Tech Lead) of an implementation branch. Use when reviewing a task branch before Gate 3.
+user-invocable: false
+---
+
+# Two-axis review
+
+Every implementation gets two reviews, run in separate contexts and never merged into one: the spec review asks "does it do what the task says?" and the standards review asks "is it built right?". They can disagree; both go to the human.
+
+## Your inputs
+
+The task card, the branch (`git diff main...task/<task id>`), the ledger with its rulings, and the worktree to run commands in. Run the tests yourself; the implementer's evidence is a claim until you reproduce it.
+
+## Spec review (qa-engineer)
+
+- Every scenario on the card has a passing acceptance test, and the acceptance tests are unchanged except for the deleted `PENDING` file: `git diff --stat main...HEAD -- <acceptance path>`.
+- The behaviour matches the scenarios, including edges, with the flag on, and existing behaviour is unchanged with it off.
+- Explore past the scripted tests for ten minutes: hostile input, odd sizes, repeats. Each surprise is a finding with the command that shows it.
+- The rulings are reasonable reads of the card; a ruling that changes behaviour the PO would care about is a finding.
+
+## Standards review (tech-lead)
+
+- Hexagonal boundaries hold (see the hexagonal-boundaries rules).
+- Unit tests are meaningful: they would fail if the behaviour broke, they test through ports, and they use real or in-memory dependencies rather than mocks.
+- Code follows the repo's existing patterns and the project's standards; nothing speculative was added.
+- Errors that are likely are handled; unexpected ones are not swallowed.
+- Commits are small with messages that explain why; schema changes follow expand and contract; nothing touches paths outside the task's ports without a ruling.
+
+## Output
+
+```markdown
+## <Spec | Standards> review (<role>)
+
+Verdict: approve | changes needed
+
+| # | Finding | Evidence | Must fix? |
+|---|---|---|---|
+
+Checked: <the commands you ran and their results>
+```
+
+"Must fix" findings block approval; the rest are suggestions the implementer may take or decline with a reason.
