@@ -13,6 +13,7 @@ The board is the team's shared memory. Everything a later run needs lives in the
 | Thing | Path |
 |---|---|
 | Config: paths, flags, main branch | `.team/config.json` |
+| Personas: who the product is for | `docs/product/personas.md`, kept by the PO |
 | Cards | `.team/board/<id>.md`, from `${CLAUDE_PLUGIN_ROOT}/templates/card.md` |
 | PR records | `.team/prs/<branch with / replaced by ->.md`, from `${CLAUDE_PLUGIN_ROOT}/templates/pr-record.md` |
 | Task ledgers | `.team/ledger/<task id>.md`, from `${CLAUDE_PLUGIN_ROOT}/templates/ledger.md` |

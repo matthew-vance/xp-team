@@ -2,7 +2,7 @@
 id: <number>-<slug>
 level: <epic | story | task>
 parent: <parent card id, or none>
-persona: <who this is for>
+persona: <a persona from docs/product/personas.md>
 column: <new | approved | ready | deployed-off | released>
 rank: <PO's order, lower first; tasks inherit their story's>
 expedite: false

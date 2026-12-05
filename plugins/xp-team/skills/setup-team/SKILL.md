@@ -16,9 +16,11 @@ You are the dispatcher, setting up a repo for the xp-team once. Everything lands
    3. The flag files, and the pattern that marks a flag on.
    4. The paths each role may write: product-owner, tech-lead, qa-engineer, backend-engineer. Start from `${CLAUDE_PLUGIN_ROOT}/templates/team-config.json`.
    5. Commands only a human may run, such as a merge script or a flag tool.
+   6. Who the product is for: the first personas, one or two lines each (who they are, what they want, how they use the product). Recommend them from the README and the code's entry points.
 
 3. **Write.** Create branch `setup/xp-team` in a worktree at `.claude/worktrees/setup-xp-team`, after excluding `.claude/worktrees/` as the board protocol shows. Write:
    - `.team/config.json` from the answers.
+   - `docs/product/personas.md` from the answers: one heading per persona, with what they want, what they care about and how they use the product.
    - `.team/board/`, `.team/prs/` and `.team/ledger/`, each with a `.gitkeep`.
    - A block in `CLAUDE.md`, created if missing, between `<!-- xp-team -->` and `<!-- /xp-team -->`, saying the repo is run by the xp-team plugin, that `/xp-team:team` says what to do next, and that main changes only through `scripts/merge-pr`.
    - `.claude/worktrees/` in `.gitignore`.

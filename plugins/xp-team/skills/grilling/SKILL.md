@@ -16,7 +16,7 @@ The **frontier** is the set of open decisions whose prerequisites are settled. E
 
 ## Preparing a round (PO, Tech Lead)
 
-1. Read the card, the decisions settled so far, the code, the board and the glossary. Look up every fact you can (what the code does today, what other cards say). Facts are yours to find; only decisions go to the human.
+1. Read the card, the decisions settled so far, the personas (`docs/product/personas.md`), the code, the board and the glossary. A card's persona is one of the personas there; ask the human about the persona only when none fits. Look up every fact you can (what the code does today, what other cards say). Facts are yours to find; only decisions go to the human.
 2. List the frontier. For each decision, write a question:
 
 ```markdown
@@ -35,4 +35,4 @@ Recommended: <the answer you recommend, worded so that "yes" accepts it>. <Why, 
 
 ## Ending
 
-The session ends when the frontier is empty and every assumption is stated. The PO then drafts the card's Shared understanding block (problem, persona, outcome, in scope, out of scope, terms), draft Given-When-Then scenarios, and open questions, each with the stage it must be answered by. The dispatcher shows the block to the human and asks them to confirm it. Only their confirmation sets `understanding_confirmed: "<human> <date>"`; until then the card does not move on. New terms go into the project glossary (`CONTEXT.md` or `GLOSSARY.md` if the repo has one).
+The session ends when the frontier is empty and every assumption is stated. The PO then drafts the card's Shared understanding block (problem, persona, outcome, in scope, out of scope, terms), draft Given-When-Then scenarios, and open questions, each with the stage it must be answered by. The dispatcher shows the block to the human and asks them to confirm it. Only their confirmation sets `understanding_confirmed: "<human> <date>"`; until then the card does not move on. A persona the session settled that is not yet in `docs/product/personas.md` is added there on the card's branch, in the file's existing shape. New terms go into the project glossary (`CONTEXT.md` or `GLOSSARY.md` if the repo has one).

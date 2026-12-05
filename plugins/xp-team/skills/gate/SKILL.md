@@ -11,7 +11,7 @@ Read only: change no file, commit nothing, call no agent. Gate and card: $ARGUME
 
 Load `xp-team:board-protocol`. Find the gate's branch and PR record (Gate 1 `card/<id>`, Gate 2 `qa/<story id>`, Gate 3 `task/<id>`) and read the card, record and diff from that branch with `git show` and `git diff main...<branch>`. Check each item yourself and mark it ✓ with its evidence (a file and line, a command and its output) or ✗ with what is missing. Run `scripts/ci` in the branch's worktree for Gates 2 and 3.
 
-**Gate 1, definition review (story):** right problem and persona; Shared understanding confirmed by the human; scenarios complete in Given-When-Then, with security, reliability and flag-off cases; interim security and reliability notes; size credible and agreed; open questions due by Gate 1 answered; every finding checked by a second role.
+**Gate 1, definition review (story):** right problem, and a persona defined in `docs/product/personas.md`; Shared understanding confirmed by the human; scenarios complete in Given-When-Then, with security, reliability and flag-off cases; interim security and reliability notes; size credible and agreed; open questions due by Gate 1 answered; every finding checked by a second role.
 
 **Gate 2, expectation check (tasks):** each task half a day to a day; ports and adapters listed; flag named and defined off; scope boundaries clear; acceptance tests say what the scenarios mean, each shown red with `PENDING` removed; `PENDING` in every task folder; CI green; PO's check of the tests recorded; no port overlap with in-progress tasks.
 
