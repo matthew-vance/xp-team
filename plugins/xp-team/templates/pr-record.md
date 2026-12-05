@@ -3,6 +3,9 @@
 - Branch: <qa/... or task/... or card/...>
 - Gate: <1, 2 or 3>
 - Card: .team/board/<card>.md
+- Status: <draft | waiting for human>
+- Waiting since: <YYYY-MM-DD HH:MM, when Status became waiting>
+- Approve with: scripts/merge-pr <branch>
 
 ## What and why
 
