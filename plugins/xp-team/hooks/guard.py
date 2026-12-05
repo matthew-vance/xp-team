@@ -32,6 +32,19 @@ SHELL_WRITE = re.compile(
 MAIN_WRITE = re.compile(r"\bgit\s+(commit|merge|rebase|cherry-pick|revert|reset|pull|am)\b")
 
 
+# ponytail: only a leading `cd DIR &&` or a `git -C DIR` is followed; that is
+# how the team's commands work in worktrees. Anything fancier falls back to cwd.
+LEADING_CD = re.compile(r"""^\s*cd\s+("[^"]+"|'[^']+'|[^\s;&|]+)\s*(&&|;)""")
+GIT_C = re.compile(r"""\bgit\s+-C\s+("[^"]+"|'[^']+'|[^\s;&|]+)""")
+
+
+def command_dir(command: str, cwd: Path) -> Path:
+    match = LEADING_CD.search(command) or GIT_C.search(command)
+    if not match:
+        return cwd
+    return cwd / Path(match.group(1).strip("'\"")).expanduser()
+
+
 def find_root(start: Path) -> Path | None:
     for directory in [start, *start.parents]:
         if (directory / ".git").exists():
@@ -137,12 +150,14 @@ def main() -> int:
     payload = json.load(sys.stdin)
     tool, tool_input = payload["tool_name"], payload.get("tool_input", {})
     agent = payload.get("agent_type")
+    if agent:
+        agent = agent.rsplit(":", 1)[-1]  # plugin agents may arrive scoped, e.g. xp-team:qa-engineer
 
     if tool in FILE_TOOLS:
         target = Path(tool_input.get("file_path") or tool_input.get("notebook_path"))
         root = find_root(target.parent)
     elif tool == "Bash":
-        root = find_root(Path(payload["cwd"]))
+        root = find_root(command_dir(tool_input.get("command", ""), Path(payload["cwd"])))
     else:
         return 0
     if root is None:

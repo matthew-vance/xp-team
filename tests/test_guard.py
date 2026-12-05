@@ -181,6 +181,27 @@ class GuardTest(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.decision(agent, "Write", tool_input, cwd=worktree), want)
 
+    def test_bash_follows_cd_and_git_c_into_a_worktree(self) -> None:
+        git(self.repo, "add", "-A")
+        git(self.repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "init")
+        worktree = self.repo / ".claude/worktrees/task-1"
+        git(self.repo, "worktree", "add", "-q", "-b", "task/1", str(worktree))
+        self.check([
+            ("cd then commit", BE, "Bash", {"command": f"cd {worktree} && git commit -m x"}, "allow"),
+            ("quoted cd then commit", BE, "Bash", {"command": f"cd '{worktree}' && git add -A && git commit -m x"}, "allow"),
+            ("git -C commit", BE, "Bash", {"command": f"git -C {worktree} commit -m x"}, "allow"),
+            ("cd then push main", BE, "Bash", {"command": f"cd {worktree} && git push origin main"}, "deny"),
+            ("cd then acceptance write", BE, "Bash", {"command": f"cd {worktree} && rm acceptance/t/PENDING"}, "deny"),
+            ("commit in main checkout", BE, "Bash", {"command": f"cd {self.repo} && git commit -m x"}, "deny"),
+        ])
+
+    def test_plugin_scoped_agent_names_get_their_role_rules(self) -> None:
+        self.check([
+            ("scoped backend writes acceptance", "xp-team:backend-engineer", "Write", {"file_path": self.path("acceptance/t/a.test.ts"), "content": "x"}, "deny"),
+            ("scoped qa writes acceptance", "xp-team:qa-engineer", "Write", {"file_path": self.path("acceptance/t/a.test.ts"), "content": "x"}, "allow"),
+            ("scoped po writes code", "xp-team:product-owner", "Write", {"file_path": self.path("src/x.ts"), "content": "x"}, "deny"),
+        ])
+
     def test_repo_without_config_is_left_alone(self) -> None:
         (self.repo / ".team/config.json").unlink()
         self.check([
