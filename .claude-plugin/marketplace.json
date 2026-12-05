@@ -1,0 +1,11 @@
+{
+  "name": "xp-team",
+  "owner": { "name": "Matthew Vance" },
+  "plugins": [
+    {
+      "name": "xp-team",
+      "source": "./plugins/xp-team",
+      "description": "An XP-style software team of role agents, practice skills and guard hooks"
+    }
+  ]
+}
