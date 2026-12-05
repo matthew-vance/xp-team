@@ -2,8 +2,9 @@
 """PreToolUse guard for the xp-team plugin.
 
 Reads the hook payload on stdin and the target repo's .team/config.json, and
-denies calls that break the team's hard rules. It is the early lock only: CI
-checks, branch protection and the bot account's permissions are the real ones.
+denies calls that break the team's hard rules. It only binds Claude: in the
+local pilot the other lock is that merges to main go through scripts/merge-pr,
+which a human runs in their own terminal.
 """
 
 import fnmatch
@@ -27,6 +28,8 @@ SHELL_WRITE = re.compile(
     r"|\bperl\b[^;&|]*\s-\w*i"
     r"|\bgit\s+(rm|mv|checkout|restore|apply|reset|stash)\b"
 )
+
+MAIN_WRITE = re.compile(r"\bgit\s+(commit|merge|rebase|cherry-pick|revert|reset|pull|am)\b")
 
 
 def find_root(start: Path) -> Path | None:
@@ -108,8 +111,9 @@ def check_bash(agent: str | None, command: str, root: Path, config: dict) -> str
     flags = config["flags"]
     if writes and any(mentions(command, f) for f in flags["files"]):
         return "Change flag files with Edit or Write, never the shell, so the flag-on check can see it."
-    if any(c in command for c in flags.get("enable_commands", [])):
-        return "Only a human turns a flag on (Gate 4)."
+    for human_only in config.get("human_only_commands", []):
+        if human_only in command:
+            return f"Only a human runs {human_only}."
 
     # Every gate is a PR only a human may approve and merge.
     if re.search(r"\bgh\s+pr\s+review\b[^;&|]*\s(--approve|-a)\b", command) or re.search(
@@ -119,7 +123,12 @@ def check_bash(agent: str | None, command: str, root: Path, config: dict) -> str
     if re.search(r"\bgh\s+pr\s+merge\b", command) or re.search(r"\bgh\s+api\b[^;&|]*/pulls/\d+/merge\b", command):
         return "Only a human merges a gate PR."
 
-    if pushes_to_main(command, root, config["main_branch"]):
+    main = config["main_branch"]
+    if re.search(rf"\bgit\b[^;&|]*\b(branch\s+-f\s+{main}|update-ref\s+refs/heads/{main})\b", command) or (
+        MAIN_WRITE.search(command) and current_branch(root) == main
+    ):
+        return f"Only a human changes {main}: work on your own branch and hand it over for review."
+    if pushes_to_main(command, root, main):
         return f"Never push to {config['main_branch']}; push a short-lived branch and open a PR."
     return None
 

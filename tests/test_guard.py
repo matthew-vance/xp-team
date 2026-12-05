@@ -88,13 +88,36 @@ class GuardTest(unittest.TestCase):
             ("bash reads flag file", DISPATCHER, "Bash", {"command": "cat flags/flags.json"}, "allow"),
         ])
 
-    def test_flag_enable_commands_from_config(self) -> None:
+    def test_human_only_commands_from_config(self) -> None:
         config = json.loads((self.repo / ".team/config.json").read_text())
-        config["flags"]["enable_commands"] = ["flagctl enable"]
+        config["human_only_commands"].append("flagctl enable")
         (self.repo / ".team/config.json").write_text(json.dumps(config))
         self.check([
             ("enable command", DISPATCHER, "Bash", {"command": "flagctl enable new-checkout"}, "deny"),
             ("list command", DISPATCHER, "Bash", {"command": "flagctl list"}, "allow"),
+            ("merge script", DISPATCHER, "Bash", {"command": "scripts/merge-pr task/0007-checkout"}, "deny"),
+            ("merge script via bash", BE, "Bash", {"command": "bash ./scripts/merge-pr task/1"}, "deny"),
+        ])
+
+    def test_no_agent_changes_main(self) -> None:
+        self.check([
+            ("commit on main", DISPATCHER, "Bash", {"command": "git commit -m 'x'"}, "deny"),
+            ("merge into main", DISPATCHER, "Bash", {"command": "git merge --no-ff task/1"}, "deny"),
+            ("rebase main", DISPATCHER, "Bash", {"command": "git rebase task/1"}, "deny"),
+            ("reset main", BE, "Bash", {"command": "git reset --hard HEAD~1"}, "deny"),
+            ("cherry-pick onto main", DISPATCHER, "Bash", {"command": "git add -A && git cherry-pick abc"}, "deny"),
+            ("move main ref", BE, "Bash", {"command": "git branch -f main task/1"}, "deny"),
+            ("update main ref", BE, "Bash", {"command": "git update-ref refs/heads/main abc"}, "deny"),
+            ("read log on main", DISPATCHER, "Bash", {"command": "git log --oneline main"}, "allow"),
+            ("create a branch from main", DISPATCHER, "Bash", {"command": "git worktree add -b task/1 ../wt main"}, "allow"),
+        ])
+
+    def test_agents_commit_on_their_own_branch(self) -> None:
+        git(self.repo, "checkout", "-q", "-b", "task/1")
+        self.check([
+            ("commit", BE, "Bash", {"command": "git commit -m 'Add checkout'"}, "allow"),
+            ("rebase on main", BE, "Bash", {"command": "git rebase main"}, "allow"),
+            ("move main ref still denied", BE, "Bash", {"command": "git branch -f main HEAD"}, "deny"),
         ])
 
     def test_no_agent_approves_or_merges_a_gate_pr(self) -> None:
@@ -178,6 +201,26 @@ class HooksConfigTest(unittest.TestCase):
             self.assertEqual(set(entry["matcher"].split("|")), {"Bash", "Write", "Edit", "NotebookEdit"})
             for hook in entry["hooks"]:
                 self.assertEqual(hook["onFailure"], "block", "a timed-out guard must not let the call through")
+
+
+class BotIdentityTest(unittest.TestCase):
+    def run_hook(self, project: Path) -> str:
+        env_file = project / "env"
+        env_file.write_text("")
+        subprocess.run(
+            ["sh", str(ROOT / "plugins/xp-team/hooks/bot-identity.sh")],
+            env={"CLAUDE_PROJECT_DIR": str(project), "CLAUDE_ENV_FILE": str(env_file), "PATH": "/usr/bin:/bin"},
+            check=True,
+        )
+        return env_file.read_text()
+
+    def test_sets_bot_identity_only_in_team_repos(self) -> None:
+        project = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, project)
+        self.assertEqual(self.run_hook(project), "")
+        (project / ".team").mkdir()
+        (project / ".team/config.json").write_text("{}")
+        self.assertIn('GIT_AUTHOR_NAME="xp-team-bot"', self.run_hook(project))
 
 
 if __name__ == "__main__":
