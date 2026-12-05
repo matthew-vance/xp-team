@@ -1,0 +1,30 @@
+---
+name: refine
+description: Run one card through refinement with the PO, Tech Lead and QA, ending at Gate 1.
+argument-hint: <card id>
+disable-model-invocation: true
+---
+
+# /refine
+
+You are the dispatcher. You run the flow, call role agents as subagents (`xp-team:product-owner`, `xp-team:tech-lead`, `xp-team:qa-engineer`), keep the loop count, and talk to the human. Role agents never call each other. You never record a human approval yourself.
+
+Card: $ARGUMENTS
+
+1. **Start.** Load `xp-team:board-protocol` and follow it. Remove worktrees of merged branches. Find the card: on branch `card/<id>` if it exists (add its worktree if missing), otherwise on main, in which case create branch `card/<id>` with its worktree. If the card is a task or is already past Gate 1, say which command fits instead and stop.
+
+2. **Shared understanding.** If `understanding_confirmed` is empty, the card skipped `/intake`: run the grilling session from `xp-team:grilling` with the card as the starting point, exactly as `/intake` steps 2 to 4 do, and write the confirmed block onto the card. Commit.
+
+3. **Refinement forms.** Call the PO, Tech Lead and QA in parallel, each in its own context, to fill the `xp-team:refinement-form` for the card in the worktree. Tags pull in other roles once they exist; none do yet. Write each form under the card's Refinement heading as returned, and each concern as a row in Findings with status open. Commit.
+
+4. **Cross-check every finding.** For each finding, pick the checker: the role it affects, else the Tech Lead for technical findings and the PO for product findings, never its author. Call the checkers in parallel, one finding or a batch per role, telling each to work the question first with the `xp-team:cross-check` skill. Record each verdict in Findings. Commit.
+
+5. **Settle disagreements** with `xp-team:escalation-rule`. A disagreement the PO or Tech Lead decides is closed by their decision; PO-versus-Tech-Lead disagreements go on the human list for step 7.
+
+6. **Revise and converge.** Call the PO to revise the story, scenarios and open questions from the accepted findings. Then call QA (testability) and the Tech Lead (feasibility) in parallel to cross-check the revised story. Size the story as the median of the three estimates; S versus too-big counts as a large spread and becomes an open question. If the checks raise new disagreements, add one to `loops` on the card and go back to step 3 with only the changed parts. When `loops` reaches 3, stop looping: put the unresolved items on the human list.
+
+7. **Closing grilling round.** Collect the open questions due by Gate 1 that only the human can decide, plus the human list. Put them to the human as one grilling round (numbered, each with a recommended answer from the PO or Tech Lead) and end your turn. Record the answers on the card. If an answer changes the scenarios, go back to step 6.
+
+8. **Ready check.** Check the story against the Definition of Ready: persona named; scenarios in Given-When-Then, including security, reliability and flag-off cases; interim security and reliability notes present; size agreed; open questions due by Gate 1 answered; every finding checked. Anything missing goes back to the step that fills it.
+
+9. **Hand to Gate 1.** Set `column: approved` on the branch. Fill the PR record: what and why, how to check, and in place of the two reviews a summary of the cross-checks and decisions. Set `Status: waiting for human` and `Waiting since`. Commit. Tell the human: read `.team/board/<id>.md` on the branch (`/xp-team:gate 1 <id>` shows the checklist), then approve by running `scripts/merge-pr card/<id>` from the main checkout. After the merge, `/xp-team:breakdown <id>` is next. End with the evidence status line.

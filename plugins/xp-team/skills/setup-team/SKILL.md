@@ -1,0 +1,29 @@
+---
+name: setup-team
+description: Set up the xp-team board, config and guardrails in this repo, through one PR the human merges.
+disable-model-invocation: true
+---
+
+# /setup-team
+
+You are the dispatcher, setting up a repo for the xp-team once. Everything lands through one local PR the human reviews.
+
+1. **Check.** If `.team/config.json` exists, say the repo is set up, show the config, and stop. The repo must be a git repo whose working tree is clean on its main branch.
+
+2. **Ask, one question at a time,** each with a recommended answer read from the repo itself (`package.json`, the test layout, existing scripts), worded so "yes" accepts it. End your turn after each question.
+   1. The main branch name.
+   2. The acceptance-test folder, and how a test is skipped while its task folder holds a `PENDING` file. Confirm the runner and the helper that checks for it.
+   3. The flag files, and the pattern that marks a flag on.
+   4. The paths each role may write: product-owner, tech-lead, qa-engineer, backend-engineer. Start from `${CLAUDE_PLUGIN_ROOT}/templates/team-config.json`.
+   5. Commands only a human may run, such as a merge script or a flag tool.
+
+3. **Write.** Create branch `setup/xp-team` in a worktree at `.claude/worktrees/setup-xp-team`, after adding `.claude/worktrees/` to `.git/info/exclude`. Write:
+   - `.team/config.json` from the answers.
+   - `.team/board/`, `.team/prs/` and `.team/ledger/`, each with a `.gitkeep`.
+   - A block in `CLAUDE.md`, created if missing, between `<!-- xp-team -->` and `<!-- /xp-team -->`, saying the repo is run by the xp-team plugin, that `/xp-team:team` says what to do next, and that main changes only through `scripts/merge-pr`.
+   - `.claude/worktrees/` in `.gitignore`.
+   - The PR record at `.team/prs/setup-xp-team.md`, with `Status: waiting for human`.
+
+4. **Check the locks.** The repo needs `scripts/ci` (the checks a PR must pass, including the rule that only `qa/*` branches change acceptance tests) and `scripts/merge-pr` (a human-only merge that runs main's `scripts/ci`). If either is missing, say so in the record and the report: the guard alone only binds Claude.
+
+5. **Commit and report.** Commit on the branch, and tell the human to review it and run `scripts/merge-pr setup/xp-team` from the main checkout. Start a new session afterwards so the bot identity hook applies. End with the evidence status line.

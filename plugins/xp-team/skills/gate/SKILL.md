@@ -1,0 +1,22 @@
+---
+name: gate
+description: Show the Gate 1, 2 or 3 checklist for a card with the evidence filled in, and the exact command that approves it.
+argument-hint: <1|2|3|4> <card id>
+disable-model-invocation: true
+---
+
+# /gate
+
+Read only: change no file, commit nothing, call no agent. Gate and card: $ARGUMENTS
+
+Load `xp-team:board-protocol`. Find the gate's branch and PR record (Gate 1 `card/<id>`, Gate 2 `qa/<story id>`, Gate 3 `task/<id>`) and read the card, record and diff from that branch with `git show` and `git diff main...<branch>`. Check each item yourself and mark it ✓ with its evidence (a file and line, a command and its output) or ✗ with what is missing. Run `scripts/ci` in the branch's worktree for Gates 2 and 3.
+
+**Gate 1, definition review (story):** right problem and persona; Shared understanding confirmed by the human; scenarios complete in Given-When-Then, with security, reliability and flag-off cases; interim security and reliability notes; size credible and agreed; open questions due by Gate 1 answered; every finding checked by a second role.
+
+**Gate 2, expectation check (tasks):** each task half a day to a day; ports and adapters listed; flag named and defined off; scope boundaries clear; acceptance tests say what the scenarios mean, each shown red with `PENDING` removed; `PENDING` in every task folder; CI green; PO's check of the tests recorded; no port overlap with in-progress tasks.
+
+**Gate 3, code review (task):** behaviour matches the task; acceptance tests unchanged except the deleted `PENDING`; unit tests meaningful, not just green; hexagonal boundaries kept; spec and standards reviews both approve; rulings reasonable; ledger complete; API docs updated; CI green; flag still off.
+
+**Gate 4, release:** stays a checklist in this slice. Monitoring healthy; who gets it first; rollback plan (turn the flag off). The human turns the flag on themselves.
+
+End with the action that approves the gate, word for word: for Gates 1 to 3, `scripts/merge-pr <branch>`, run by the human from the main checkout in their own terminal. Say plainly if any item is ✗, and that approving is their call.

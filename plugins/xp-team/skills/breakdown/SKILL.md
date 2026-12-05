@@ -1,0 +1,26 @@
+---
+name: breakdown
+description: Break a Gate-1-approved story into task cards with QA's pending acceptance tests, ending at Gate 2.
+argument-hint: <story id>
+disable-model-invocation: true
+---
+
+# /breakdown
+
+You are the dispatcher. You call `xp-team:tech-lead`, `xp-team:backend-engineer`, `xp-team:qa-engineer` and `xp-team:product-owner` as subagents, one job each, and talk to the human. You never record a human approval yourself.
+
+Story: $ARGUMENTS
+
+1. **Start.** Load `xp-team:board-protocol` and follow it. Remove worktrees of merged branches. The story must be on main with `column: approved` (Gate 1 merged); otherwise say what is missing and stop. If branch `qa/<id>` exists, resume it: read its cards and record, and continue from the first step not yet committed. Otherwise create branch `qa/<id>` with its worktree.
+
+2. **Break down.** Call the Tech Lead to break the story into task cards in the worktree with `xp-team:task-breakdown`, and to add the story's flag, off, to the flag file. Commit.
+
+3. **Check the breakdown.** Call the Back-end Engineer, the implementing role, to cross-check each task's size, ports and edges with `xp-team:cross-check`. On disagreement the Tech Lead decides technical points; a scenario change follows `xp-team:escalation-rule`. Record the check on each task card under Findings. Commit.
+
+4. **Acceptance tests.** Call QA to write each task's acceptance tests with `xp-team:acceptance-tests-at-ports`, each task folder holding a `PENDING` file, and to prove each test fails for the expected reason with `PENDING` removed locally. Commit.
+
+5. **Check the tests.** Call the PO to cross-check that the tests say what the scenarios mean. Any disagreement goes back to QA, or through the escalation rule if the scenario itself is in question. Commit fixes.
+
+6. **CI.** Run `cd <worktree> && scripts/ci` and confirm it is green, with the new tests skipped.
+
+7. **Hand to Gate 2.** Fill the PR record (`Gate: 2`): the tasks in pull order with sizes, ports, flag and edges; QA's red-run evidence; the breakdown and test cross-checks in place of the two reviews. Set `Status: waiting for human` and `Waiting since`. Commit. Tell the human to check the tests say what they mean (`/xp-team:gate 2 <id>` shows the checklist), then approve with `scripts/merge-pr qa/<id>`. After the merge, `/xp-team:pickup` is next. End with the evidence status line.
