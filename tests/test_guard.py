@@ -193,6 +193,8 @@ class GuardTest(unittest.TestCase):
             ("cd then push main", BE, "Bash", {"command": f"cd {worktree} && git push origin main"}, "deny"),
             ("cd then acceptance write", BE, "Bash", {"command": f"cd {worktree} && rm acceptance/t/PENDING"}, "deny"),
             ("commit in main checkout", BE, "Bash", {"command": f"cd {self.repo} && git commit -m x"}, "deny"),
+            ("cd worktree then git -C main", BE, "Bash", {"command": f"cd {worktree} && git -C {self.repo} commit -m x"}, "deny"),
+            ("cd worktree then cd main", BE, "Bash", {"command": f"cd {worktree} && cd {self.repo} && git commit -m x"}, "deny"),
         ])
 
     def test_plugin_scoped_agent_names_get_their_role_rules(self) -> None:

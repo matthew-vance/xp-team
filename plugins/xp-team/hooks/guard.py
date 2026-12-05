@@ -29,20 +29,19 @@ SHELL_WRITE = re.compile(
     r"|\bgit\s+(rm|mv|checkout|restore|apply|reset|stash)\b"
 )
 
-MAIN_WRITE = re.compile(r"\bgit\s+(commit|merge|rebase|cherry-pick|revert|reset|pull|am)\b")
+MAIN_WRITE = re.compile(r"\bgit\s+(?:-[Cc]\s+\S+\s+)*(commit|merge|rebase|cherry-pick|revert|reset|pull|am)\b")
 
 
-# ponytail: only a leading `cd DIR &&` or a `git -C DIR` is followed; that is
-# how the team's commands work in worktrees. Anything fancier falls back to cwd.
-LEADING_CD = re.compile(r"""^\s*cd\s+("[^"]+"|'[^']+'|[^\s;&|]+)\s*(&&|;)""")
+# ponytail: follows `cd DIR` and `git -C DIR`, which is how the team's
+# commands reach worktrees. Variables, subshells and pushd are not followed.
+CD = re.compile(r"""(?:^|&&|\|\||;)\s*cd\s+("[^"]+"|'[^']+'|[^\s;&|]+)""")
 GIT_C = re.compile(r"""\bgit\s+-C\s+("[^"]+"|'[^']+'|[^\s;&|]+)""")
 
 
-def command_dir(command: str, cwd: Path) -> Path:
-    match = LEADING_CD.search(command) or GIT_C.search(command)
-    if not match:
-        return cwd
-    return cwd / Path(match.group(1).strip("'\"")).expanduser()
+def command_dirs(command: str, cwd: Path) -> list[Path]:
+    """Every directory the command acts in; a command that names none acts in cwd."""
+    found = [m.group(1).strip("'\"") for pattern in (CD, GIT_C) for m in pattern.finditer(command)]
+    return [cwd / Path(d).expanduser() for d in found] or [cwd]
 
 
 def find_root(start: Path) -> Path | None:
@@ -94,7 +93,7 @@ def current_branch(root: Path) -> str:
     return result.stdout.strip()
 
 
-def pushes_to_main(command: str, root: Path, main: str) -> bool:
+def pushes_to_main(command: str, on_main: bool, main: str) -> bool:
     for segment in re.split(r"&&|\|\||;|\|", command):
         try:
             tokens = shlex.split(segment)
@@ -105,7 +104,7 @@ def pushes_to_main(command: str, root: Path, main: str) -> bool:
         args = tokens[tokens.index("push", tokens.index("git")) + 1:]
         positional = [arg for arg in args if not arg.startswith("-")]
         if len(positional) < 2:
-            if current_branch(root) == main:
+            if on_main:
                 return True
             continue
         for refspec in positional[1:]:
@@ -115,7 +114,7 @@ def pushes_to_main(command: str, root: Path, main: str) -> bool:
     return False
 
 
-def check_bash(agent: str | None, command: str, root: Path, config: dict) -> str | None:
+def check_bash(agent: str | None, command: str, roots: list[Path], config: dict) -> str | None:
     writes = SHELL_WRITE.search(command) is not None
 
     if agent != QA and writes and mentions(command, config["acceptance_tests"]):
@@ -137,11 +136,12 @@ def check_bash(agent: str | None, command: str, root: Path, config: dict) -> str
         return "Only a human merges a gate PR."
 
     main = config["main_branch"]
+    on_main = any(current_branch(root) == main for root in roots)
     if re.search(rf"\bgit\b[^;&|]*\b(branch\s+-f\s+{main}|update-ref\s+refs/heads/{main})\b", command) or (
-        MAIN_WRITE.search(command) and current_branch(root) == main
+        MAIN_WRITE.search(command) and on_main
     ):
         return f"Only a human changes {main}: work on your own branch and hand it over for review."
-    if pushes_to_main(command, root, main):
+    if pushes_to_main(command, on_main, main):
         return f"Never push to {config['main_branch']}; push a short-lived branch and open a PR."
     return None
 
@@ -157,7 +157,8 @@ def main() -> int:
         target = Path(tool_input.get("file_path") or tool_input.get("notebook_path"))
         root = find_root(target.parent)
     elif tool == "Bash":
-        root = find_root(command_dir(tool_input.get("command", ""), Path(payload["cwd"])))
+        roots = [r for d in command_dirs(tool_input.get("command", ""), Path(payload["cwd"])) if (r := find_root(d))]
+        root = roots[0] if roots else None
     else:
         return 0
     if root is None:
@@ -172,7 +173,7 @@ def main() -> int:
         return 0  # ponytail: repos without /setup-team are not guarded
 
     if tool == "Bash":
-        reason = check_bash(agent, tool_input.get("command", ""), root, config)
+        reason = check_bash(agent, tool_input.get("command", ""), roots, config)
     else:
         reason = check_file(agent, tool, tool_input, root, config)
     if reason:
