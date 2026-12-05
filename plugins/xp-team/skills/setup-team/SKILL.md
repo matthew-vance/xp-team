@@ -17,7 +17,7 @@ You are the dispatcher, setting up a repo for the xp-team once. Everything lands
    4. The paths each role may write: product-owner, tech-lead, qa-engineer, backend-engineer. Start from `${CLAUDE_PLUGIN_ROOT}/templates/team-config.json`.
    5. Commands only a human may run, such as a merge script or a flag tool.
 
-3. **Write.** Create branch `setup/xp-team` in a worktree at `.claude/worktrees/setup-xp-team`, after adding `.claude/worktrees/` to `.git/info/exclude`. Write:
+3. **Write.** Create branch `setup/xp-team` in a worktree at `.claude/worktrees/setup-xp-team`, after excluding `.claude/worktrees/` as the board protocol shows. Write:
    - `.team/config.json` from the answers.
    - `.team/board/`, `.team/prs/` and `.team/ledger/`, each with a `.gitkeep`.
    - A block in `CLAUDE.md`, created if missing, between `<!-- xp-team -->` and `<!-- /xp-team -->`, saying the repo is run by the xp-team plugin, that `/xp-team:team` says what to do next, and that main changes only through `scripts/merge-pr`.

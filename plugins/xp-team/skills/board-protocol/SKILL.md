@@ -42,7 +42,8 @@ A gate is waiting on the human when its PR record says `Status: waiting for huma
 The main checkout stays on main with a clean tree, because the human merges from it. All work happens in a worktree:
 
 ```bash
-grep -qx '.claude/worktrees/' .git/info/exclude || echo '.claude/worktrees/' >> .git/info/exclude
+f=$(git rev-parse --git-common-dir)/info/exclude; mkdir -p "${f%/*}"
+grep -qx '.claude/worktrees/' "$f" 2>/dev/null || echo '.claude/worktrees/' >> "$f"   # keeps main's tree clean
 git worktree add .claude/worktrees/<branch-dashed> -b <branch> main   # new branch
 git worktree add .claude/worktrees/<branch-dashed> <branch>           # existing branch
 ```
