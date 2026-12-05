@@ -1,0 +1,168 @@
+"""Runs guard.py as Claude Code would: hook JSON on stdin, in a real git repo."""
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+GUARD = ROOT / "plugins/xp-team/hooks/guard.py"
+TEMPLATE = ROOT / "plugins/xp-team/templates/team-config.json"
+
+QA, BE, TL, PO = "qa-engineer", "backend-engineer", "tech-lead", "product-owner"
+DISPATCHER = None  # main session: no agent_type
+
+
+def git(repo: Path, *args: str) -> None:
+    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+
+
+class GuardTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.repo = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.repo)
+        git(self.repo, "init", "-q", "-b", "main")
+        (self.repo / ".team").mkdir()
+        shutil.copy(TEMPLATE, self.repo / ".team/config.json")
+        (self.repo / "flags").mkdir()
+        (self.repo / "flags/flags.json").write_text('{"new-checkout": {"enabled": false}}\n')
+
+    def run_guard(self, agent: str | None, tool: str, tool_input: dict, cwd: Path | None = None) -> subprocess.CompletedProcess:
+        payload = {
+            "hook_event_name": "PreToolUse",
+            "cwd": str(cwd or self.repo),
+            "tool_name": tool,
+            "tool_input": tool_input,
+        }
+        if agent:
+            payload["agent_type"] = agent
+        return subprocess.run(
+            [sys.executable, str(GUARD)], input=json.dumps(payload), capture_output=True, text=True
+        )
+
+    def decision(self, agent: str | None, tool: str, tool_input: dict, cwd: Path | None = None) -> str:
+        result = self.run_guard(agent, tool, tool_input, cwd)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        if not result.stdout.strip():
+            return "allow"
+        return json.loads(result.stdout)["hookSpecificOutput"]["permissionDecision"]
+
+    def check(self, cases: list[tuple[str, str | None, str, dict, str]]) -> None:
+        for name, agent, tool, tool_input, want in cases:
+            with self.subTest(name):
+                self.assertEqual(self.decision(agent, tool, tool_input), want)
+
+    def path(self, rel: str) -> str:
+        return str(self.repo / rel)
+
+    def test_only_qa_writes_acceptance_tests(self) -> None:
+        test_file = self.path("acceptance/task-1/checkout_test.go")
+        self.check([
+            ("qa writes", QA, "Write", {"file_path": test_file, "content": "x"}, "allow"),
+            ("qa edits", QA, "Edit", {"file_path": test_file, "old_string": "a", "new_string": "b"}, "allow"),
+            ("backend writes", BE, "Write", {"file_path": test_file, "content": "x"}, "deny"),
+            ("backend edits", BE, "Edit", {"file_path": test_file, "old_string": "a", "new_string": "b"}, "deny"),
+            ("tech lead edits", TL, "Edit", {"file_path": test_file, "old_string": "a", "new_string": "b"}, "deny"),
+            ("dispatcher writes", DISPATCHER, "Write", {"file_path": test_file, "content": "x"}, "deny"),
+            ("backend removes pending mark", BE, "Bash", {"command": "rm acceptance/task-1/PENDING"}, "deny"),
+            ("backend sed -i", BE, "Bash", {"command": "sed -i '' 's/a/b/' acceptance/task-1/checkout_test.go"}, "deny"),
+            ("backend redirects", BE, "Bash", {"command": "echo x > acceptance/task-1/checkout_test.go"}, "deny"),
+            ("backend git checkout", BE, "Bash", {"command": "git checkout main -- acceptance/"}, "deny"),
+            ("backend runs tests", BE, "Bash", {"command": "go test ./acceptance/..."}, "allow"),
+            ("backend reads", BE, "Bash", {"command": "cat acceptance/task-1/checkout_test.go"}, "allow"),
+            ("qa removes pending mark", QA, "Bash", {"command": "git rm acceptance/task-1/PENDING"}, "allow"),
+        ])
+
+    def test_no_agent_turns_a_flag_on(self) -> None:
+        flags = self.path("flags/flags.json")
+        self.check([
+            ("edit to on", TL, "Edit", {"file_path": flags, "old_string": '"enabled": false', "new_string": '"enabled": true'}, "deny"),
+            ("dispatcher edit to on", DISPATCHER, "Edit", {"file_path": flags, "old_string": '"enabled": false', "new_string": '"enabled":true'}, "deny"),
+            ("write with a flag on", TL, "Write", {"file_path": flags, "content": '{"new-checkout": {"enabled": true}}'}, "deny"),
+            ("write a new flag off", TL, "Write", {"file_path": flags, "content": '{"new-checkout": {"enabled": false}, "b": {"enabled": false}}'}, "allow"),
+            ("edit unrelated field", TL, "Edit", {"file_path": flags, "old_string": '"new-checkout"', "new_string": '"checkout-v2"'}, "allow"),
+            ("bash rewrites flag file", DISPATCHER, "Bash", {"command": "sed -i '' 's/false/true/' flags/flags.json"}, "deny"),
+            ("bash reads flag file", DISPATCHER, "Bash", {"command": "cat flags/flags.json"}, "allow"),
+        ])
+
+    def test_flag_enable_commands_from_config(self) -> None:
+        config = json.loads((self.repo / ".team/config.json").read_text())
+        config["flags"]["enable_commands"] = ["flagctl enable"]
+        (self.repo / ".team/config.json").write_text(json.dumps(config))
+        self.check([
+            ("enable command", DISPATCHER, "Bash", {"command": "flagctl enable new-checkout"}, "deny"),
+            ("list command", DISPATCHER, "Bash", {"command": "flagctl list"}, "allow"),
+        ])
+
+    def test_no_agent_approves_a_gate(self) -> None:
+        self.check([
+            ("add gate label", PO, "Bash", {"command": "gh issue edit 12 --add-label gate-1:approved"}, "deny"),
+            ("dispatcher adds gate label", DISPATCHER, "Bash", {"command": "gh pr edit 3 --add-label 'gate-3:approved'"}, "deny"),
+            ("label via api", DISPATCHER, "Bash", {"command": "gh api repos/o/r/issues/12/labels -f 'labels[]=gate-2:approved'"}, "deny"),
+            ("approve pr", TL, "Bash", {"command": "gh pr review 3 --approve"}, "deny"),
+            ("approve pr short flag", TL, "Bash", {"command": "gh pr review 3 -a"}, "deny"),
+            ("approval comment", PO, "Bash", {"command": "gh issue comment 12 --body '/approve gate-1'"}, "deny"),
+            ("waiting label is fine", PO, "Bash", {"command": "gh issue edit 12 --add-label col:refinement"}, "allow"),
+            ("review comment is fine", TL, "Bash", {"command": "gh pr review 3 --comment -b 'needs work'"}, "allow"),
+        ])
+
+    def test_no_push_to_main(self) -> None:
+        self.check([
+            ("push main", BE, "Bash", {"command": "git push origin main"}, "deny"),
+            ("push HEAD:main", BE, "Bash", {"command": "git push -u origin HEAD:main"}, "deny"),
+            ("force push main", DISPATCHER, "Bash", {"command": "git push --force origin main"}, "deny"),
+            ("bare push on main", DISPATCHER, "Bash", {"command": "git push"}, "deny"),
+            ("push in a chain", BE, "Bash", {"command": "git commit -m x && git push origin main"}, "deny"),
+            ("push feature branch", BE, "Bash", {"command": "git push -u origin task-1-checkout"}, "allow"),
+            ("branch named main-ish", BE, "Bash", {"command": "git push origin maintenance-fix"}, "allow"),
+        ])
+
+    def test_bare_push_on_feature_branch_is_allowed(self) -> None:
+        git(self.repo, "checkout", "-q", "-b", "task-1")
+        self.assertEqual(self.decision(BE, "Bash", {"command": "git push"}), "allow")
+
+    def test_roles_write_only_their_paths(self) -> None:
+        self.check([
+            ("backend writes server code", BE, "Write", {"file_path": self.path("internal/checkout/service.go"), "content": "x"}, "allow"),
+            ("backend writes its ledger", BE, "Write", {"file_path": self.path(".team/ledger/task-1.md"), "content": "x"}, "allow"),
+            ("backend writes ci", BE, "Write", {"file_path": self.path(".github/workflows/ci.yml"), "content": "x"}, "deny"),
+            ("qa writes server code", QA, "Edit", {"file_path": self.path("internal/checkout/service.go"), "old_string": "a", "new_string": "b"}, "deny"),
+            ("po writes code", PO, "Write", {"file_path": self.path("internal/x.go"), "content": "x"}, "deny"),
+            ("po writes product docs", PO, "Write", {"file_path": self.path("docs/product/vision.md"), "content": "x"}, "allow"),
+            ("tech lead writes anywhere else", TL, "Write", {"file_path": self.path(".github/workflows/ci.yml"), "content": "x"}, "allow"),
+            ("unlisted agent is not path-limited", "Explore", "Write", {"file_path": self.path("notes.md"), "content": "x"}, "allow"),
+            ("dispatcher writes code", DISPATCHER, "Write", {"file_path": self.path("internal/x.go"), "content": "x"}, "allow"),
+            ("notebook path field", QA, "NotebookEdit", {"notebook_path": self.path("internal/a.ipynb"), "new_source": "x"}, "deny"),
+        ])
+
+    def test_paths_resolve_inside_a_worktree(self) -> None:
+        git(self.repo, "add", "-A")
+        git(self.repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "init")
+        worktree = self.repo / ".claude/worktrees/task-1"
+        git(self.repo, "worktree", "add", "-q", "-b", "task-1", str(worktree))
+        cases = [
+            ("backend in worktree", BE, {"file_path": str(worktree / "internal/a.go"), "content": "x"}, "allow"),
+            ("backend acceptance in worktree", BE, {"file_path": str(worktree / "acceptance/t/a_test.go"), "content": "x"}, "deny"),
+        ]
+        for name, agent, tool_input, want in cases:
+            with self.subTest(name):
+                self.assertEqual(self.decision(agent, "Write", tool_input, cwd=worktree), want)
+
+    def test_repo_without_config_is_left_alone(self) -> None:
+        (self.repo / ".team/config.json").unlink()
+        self.check([
+            ("push main", BE, "Bash", {"command": "git push origin main"}, "allow"),
+            ("acceptance write", BE, "Write", {"file_path": self.path("acceptance/a_test.go"), "content": "x"}, "allow"),
+        ])
+
+    def test_broken_config_fails_closed(self) -> None:
+        (self.repo / ".team/config.json").write_text("{not json")
+        result = self.run_guard(BE, "Bash", {"command": "ls"})
+        self.assertEqual(result.returncode, 2, "exit 2 blocks the call")
+
+
+if __name__ == "__main__":
+    unittest.main()

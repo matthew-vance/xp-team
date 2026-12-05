@@ -1,0 +1,17 @@
+{
+  "main_branch": "main",
+  "acceptance_tests": "acceptance/",
+  "flags": {
+    "files": ["flags/flags.json"],
+    "on_pattern": "\"enabled\"\\s*:\\s*true",
+    "enable_commands": []
+  },
+  "gate_label_prefix": "gate-",
+  "approval_phrases": ["/approve"],
+  "role_paths": {
+    "product-owner": ["docs/product/*"],
+    "tech-lead": ["*"],
+    "qa-engineer": ["acceptance/*"],
+    "backend-engineer": ["cmd/*", "internal/*", "migrations/*", "docs/api/*", "go.mod", "go.sum", ".team/ledger/*"]
+  }
+}
