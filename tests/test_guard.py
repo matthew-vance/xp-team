@@ -59,7 +59,7 @@ class GuardTest(unittest.TestCase):
         return str(self.repo / rel)
 
     def test_only_qa_writes_acceptance_tests(self) -> None:
-        test_file = self.path("acceptance/task-1/checkout_test.go")
+        test_file = self.path("acceptance/task-1/checkout.test.ts")
         self.check([
             ("qa writes", QA, "Write", {"file_path": test_file, "content": "x"}, "allow"),
             ("qa edits", QA, "Edit", {"file_path": test_file, "old_string": "a", "new_string": "b"}, "allow"),
@@ -68,11 +68,11 @@ class GuardTest(unittest.TestCase):
             ("tech lead edits", TL, "Edit", {"file_path": test_file, "old_string": "a", "new_string": "b"}, "deny"),
             ("dispatcher writes", DISPATCHER, "Write", {"file_path": test_file, "content": "x"}, "deny"),
             ("backend removes pending mark", BE, "Bash", {"command": "rm acceptance/task-1/PENDING"}, "deny"),
-            ("backend sed -i", BE, "Bash", {"command": "sed -i '' 's/a/b/' acceptance/task-1/checkout_test.go"}, "deny"),
-            ("backend redirects", BE, "Bash", {"command": "echo x > acceptance/task-1/checkout_test.go"}, "deny"),
+            ("backend sed -i", BE, "Bash", {"command": "sed -i '' 's/a/b/' acceptance/task-1/checkout.test.ts"}, "deny"),
+            ("backend redirects", BE, "Bash", {"command": "echo x > acceptance/task-1/checkout.test.ts"}, "deny"),
             ("backend git checkout", BE, "Bash", {"command": "git checkout main -- acceptance/"}, "deny"),
-            ("backend runs tests", BE, "Bash", {"command": "go test ./acceptance/..."}, "allow"),
-            ("backend reads", BE, "Bash", {"command": "cat acceptance/task-1/checkout_test.go"}, "allow"),
+            ("backend runs tests", BE, "Bash", {"command": "node --test acceptance/"}, "allow"),
+            ("backend reads", BE, "Bash", {"command": "cat acceptance/task-1/checkout.test.ts"}, "allow"),
             ("qa removes pending mark", QA, "Bash", {"command": "git rm acceptance/task-1/PENDING"}, "allow"),
         ])
 
@@ -97,16 +97,23 @@ class GuardTest(unittest.TestCase):
             ("list command", DISPATCHER, "Bash", {"command": "flagctl list"}, "allow"),
         ])
 
-    def test_no_agent_approves_a_gate(self) -> None:
+    def test_no_agent_approves_or_merges_a_gate_pr(self) -> None:
         self.check([
-            ("add gate label", PO, "Bash", {"command": "gh issue edit 12 --add-label gate-1:approved"}, "deny"),
-            ("dispatcher adds gate label", DISPATCHER, "Bash", {"command": "gh pr edit 3 --add-label 'gate-3:approved'"}, "deny"),
-            ("label via api", DISPATCHER, "Bash", {"command": "gh api repos/o/r/issues/12/labels -f 'labels[]=gate-2:approved'"}, "deny"),
             ("approve pr", TL, "Bash", {"command": "gh pr review 3 --approve"}, "deny"),
             ("approve pr short flag", TL, "Bash", {"command": "gh pr review 3 -a"}, "deny"),
-            ("approval comment", PO, "Bash", {"command": "gh issue comment 12 --body '/approve gate-1'"}, "deny"),
-            ("waiting label is fine", PO, "Bash", {"command": "gh issue edit 12 --add-label col:refinement"}, "allow"),
+            ("approve via api", DISPATCHER, "Bash", {"command": "gh api repos/o/r/pulls/3/reviews -f event=APPROVE"}, "deny"),
+            ("merge pr", DISPATCHER, "Bash", {"command": "gh pr merge 3 --squash"}, "deny"),
+            ("merge via api", BE, "Bash", {"command": "gh api -X PUT repos/o/r/pulls/3/merge"}, "deny"),
             ("review comment is fine", TL, "Bash", {"command": "gh pr review 3 --comment -b 'needs work'"}, "allow"),
+            ("open pr is fine", BE, "Bash", {"command": "gh pr create --title 'Task 1' --body x"}, "allow"),
+            ("view pr is fine", DISPATCHER, "Bash", {"command": "gh pr view 3 --json reviews"}, "allow"),
+        ])
+
+    def test_every_slice_role_can_update_board_cards(self) -> None:
+        card = self.path(".team/board/0007-checkout.md")
+        self.check([
+            (role, role, "Edit", {"file_path": card, "old_string": "a", "new_string": "b"}, "allow")
+            for role in (PO, TL, QA, BE)
         ])
 
     def test_no_push_to_main(self) -> None:
@@ -126,16 +133,16 @@ class GuardTest(unittest.TestCase):
 
     def test_roles_write_only_their_paths(self) -> None:
         self.check([
-            ("backend writes server code", BE, "Write", {"file_path": self.path("internal/checkout/service.go"), "content": "x"}, "allow"),
+            ("backend writes server code", BE, "Write", {"file_path": self.path("src/checkout/service.ts"), "content": "x"}, "allow"),
             ("backend writes its ledger", BE, "Write", {"file_path": self.path(".team/ledger/task-1.md"), "content": "x"}, "allow"),
             ("backend writes ci", BE, "Write", {"file_path": self.path(".github/workflows/ci.yml"), "content": "x"}, "deny"),
-            ("qa writes server code", QA, "Edit", {"file_path": self.path("internal/checkout/service.go"), "old_string": "a", "new_string": "b"}, "deny"),
-            ("po writes code", PO, "Write", {"file_path": self.path("internal/x.go"), "content": "x"}, "deny"),
+            ("qa writes server code", QA, "Edit", {"file_path": self.path("src/checkout/service.ts"), "old_string": "a", "new_string": "b"}, "deny"),
+            ("po writes code", PO, "Write", {"file_path": self.path("src/x.ts"), "content": "x"}, "deny"),
             ("po writes product docs", PO, "Write", {"file_path": self.path("docs/product/vision.md"), "content": "x"}, "allow"),
             ("tech lead writes anywhere else", TL, "Write", {"file_path": self.path(".github/workflows/ci.yml"), "content": "x"}, "allow"),
             ("unlisted agent is not path-limited", "Explore", "Write", {"file_path": self.path("notes.md"), "content": "x"}, "allow"),
-            ("dispatcher writes code", DISPATCHER, "Write", {"file_path": self.path("internal/x.go"), "content": "x"}, "allow"),
-            ("notebook path field", QA, "NotebookEdit", {"notebook_path": self.path("internal/a.ipynb"), "new_source": "x"}, "deny"),
+            ("dispatcher writes code", DISPATCHER, "Write", {"file_path": self.path("src/x.ts"), "content": "x"}, "allow"),
+            ("notebook path field", QA, "NotebookEdit", {"notebook_path": self.path("src/a.ipynb"), "new_source": "x"}, "deny"),
         ])
 
     def test_paths_resolve_inside_a_worktree(self) -> None:
@@ -144,8 +151,8 @@ class GuardTest(unittest.TestCase):
         worktree = self.repo / ".claude/worktrees/task-1"
         git(self.repo, "worktree", "add", "-q", "-b", "task-1", str(worktree))
         cases = [
-            ("backend in worktree", BE, {"file_path": str(worktree / "internal/a.go"), "content": "x"}, "allow"),
-            ("backend acceptance in worktree", BE, {"file_path": str(worktree / "acceptance/t/a_test.go"), "content": "x"}, "deny"),
+            ("backend in worktree", BE, {"file_path": str(worktree / "src/a.ts"), "content": "x"}, "allow"),
+            ("backend acceptance in worktree", BE, {"file_path": str(worktree / "acceptance/t/a.test.ts"), "content": "x"}, "deny"),
         ]
         for name, agent, tool_input, want in cases:
             with self.subTest(name):
@@ -155,13 +162,22 @@ class GuardTest(unittest.TestCase):
         (self.repo / ".team/config.json").unlink()
         self.check([
             ("push main", BE, "Bash", {"command": "git push origin main"}, "allow"),
-            ("acceptance write", BE, "Write", {"file_path": self.path("acceptance/a_test.go"), "content": "x"}, "allow"),
+            ("acceptance write", BE, "Write", {"file_path": self.path("acceptance/a.test.ts"), "content": "x"}, "allow"),
         ])
 
     def test_broken_config_fails_closed(self) -> None:
         (self.repo / ".team/config.json").write_text("{not json")
         result = self.run_guard(BE, "Bash", {"command": "ls"})
         self.assertEqual(result.returncode, 2, "exit 2 blocks the call")
+
+
+class HooksConfigTest(unittest.TestCase):
+    def test_guard_blocks_on_failure_and_covers_write_tools(self) -> None:
+        config = json.loads((ROOT / "plugins/xp-team/hooks/hooks.json").read_text())
+        for entry in config["hooks"]["PreToolUse"]:
+            self.assertEqual(set(entry["matcher"].split("|")), {"Bash", "Write", "Edit", "NotebookEdit"})
+            for hook in entry["hooks"]:
+                self.assertEqual(hook["onFailure"], "block", "a timed-out guard must not let the call through")
 
 
 if __name__ == "__main__":

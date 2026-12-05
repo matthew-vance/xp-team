@@ -6,12 +6,10 @@
     "on_pattern": "\"enabled\"\\s*:\\s*true",
     "enable_commands": []
   },
-  "gate_label_prefix": "gate-",
-  "approval_phrases": ["/approve"],
   "role_paths": {
-    "product-owner": ["docs/product/*"],
+    "product-owner": ["docs/product/*", ".team/board/*"],
     "tech-lead": ["*"],
-    "qa-engineer": ["acceptance/*"],
-    "backend-engineer": ["cmd/*", "internal/*", "migrations/*", "docs/api/*", "go.mod", "go.sum", ".team/ledger/*"]
+    "qa-engineer": ["acceptance/*", ".team/board/*"],
+    "backend-engineer": ["src/*", "migrations/*", "docs/api/*", "package.json", "package-lock.json", ".team/ledger/*", ".team/board/*"]
   }
 }

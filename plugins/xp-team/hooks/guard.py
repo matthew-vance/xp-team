@@ -111,13 +111,13 @@ def check_bash(agent: str | None, command: str, root: Path, config: dict) -> str
     if any(c in command for c in flags.get("enable_commands", [])):
         return "Only a human turns a flag on (Gate 4)."
 
-    prefix = re.escape(config["gate_label_prefix"])
-    if re.search(r"\bgh\b[^;&|]*label[^;&|]*" + prefix, command):
-        return "Only a human approves a gate; gate labels come from the gate-owner Action."
-    if re.search(r"\bgh\s+pr\s+review\b[^;&|]*\s(--approve|-a)\b", command):
-        return "Only a human approves a PR (Gate 3)."
-    if re.search(r"\bgh\b", command) and any(p in command for p in config.get("approval_phrases", [])):
-        return "Only a human posts gate approvals."
+    # Every gate is a PR only a human may approve and merge.
+    if re.search(r"\bgh\s+pr\s+review\b[^;&|]*\s(--approve|-a)\b", command) or re.search(
+        r"\bgh\s+api\b[^;&|]*/reviews\b[^;&|]*APPROVE", command
+    ):
+        return "Only a human approves a gate PR."
+    if re.search(r"\bgh\s+pr\s+merge\b", command) or re.search(r"\bgh\s+api\b[^;&|]*/pulls/\d+/merge\b", command):
+        return "Only a human merges a gate PR."
 
     if pushes_to_main(command, root, config["main_branch"]):
         return f"Never push to {config['main_branch']}; push a short-lived branch and open a PR."
