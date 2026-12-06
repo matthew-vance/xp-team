@@ -25,7 +25,7 @@ The task card, the branch (`git diff main...task/<task id>`), the ledger with it
 - Unit tests are meaningful: they would fail if the behaviour broke, they test through ports, and they use real or in-memory dependencies rather than mocks.
 - Code follows the repo's existing patterns and the project's standards; nothing speculative was added.
 - Errors that are likely are handled; unexpected ones are not swallowed.
-- The ledger was kept as the work went: its first commit precedes the first code commit, each ticked step names its commit, and the log shows each unit test's red run. A ledger written after the fact is a finding.
+- The ledger was kept as the work went: its first commit precedes the first code commit, and each ticked step names its commit. Test-first shows in the history: each unit test arrives in a `Red:` commit of test files only, before the code that passes it, and fails when run on a scratch copy of that commit. A ledger written after the fact, or a unit test landing with its code and no ruling, is a finding.
 - Commits are small with messages that explain why; schema changes follow expand and contract; nothing touches paths outside the task's ports without a ruling.
 
 ## Output

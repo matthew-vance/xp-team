@@ -22,9 +22,11 @@ Run the task's acceptance tests and list the failing ones. Each ledger step is o
 
 ## The inner loop: red, green, refactor
 
-1. **Red.** Write one failing unit test for the next small piece the acceptance test needs, through a port or a pure function, beside the code it tests (`<name>.test.ts`). Run it, watch it fail for the reason you expect, and log the command and its failure line: commits alone can't show the test came first.
-2. **Green.** Write the least code that passes it. Run the unit tests.
-3. **Refactor.** Clean up with the tests green. Run them again.
+1. **Red.** Write one failing unit test for the next small piece the acceptance test needs, through a port or a pure function, beside the code it tests (`<name>.test.ts`). Run it and watch it fail for the reason you expect. Commit the test on its own, before any code that passes it, with the subject `Red: <behaviour>` and the command and its failure line in the body. That commit is the proof the test came first: a log line written later proves nothing.
+2. **Green.** Write the least code that passes it. Run the unit tests, and commit the code without touching the test.
+3. **Refactor.** Clean up with the tests green. Run them again, and commit.
+
+A branch's history may hold red commits; that is expected. Main stays green because a task merges whole, after CI passes at its tip.
 
 Use the in-memory adapters and real objects over mocks; a mock is for a dependency that is impractical to run. When a test is hard to write, the design is telling you something: put the I/O behind a port.
 
