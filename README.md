@@ -119,3 +119,7 @@ just test
 ```
 
 This runs the guard hook's tests.
+
+Each practice skill has an eval in `plugins/xp-team/evals/`: the same prompt and per-criterion graders, run with the skill in the agent's context and without it. `just evals-gen` rewrites the cases after a skill changes, and `just evals` runs them (this costs API credits).
+
+The design, the workflow it implements, and the decisions behind both are in [`docs/`](docs/).

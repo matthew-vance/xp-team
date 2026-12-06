@@ -251,7 +251,7 @@ xp-team/
 │   │   ├── guard.py              # one stdlib script, reads agent_type + config
 │   │   └── bot-identity.sh       # commits as xp-team-bot in set-up repos
 │   ├── templates/                # card, ledger, PR record, team config
-│   └── evals/                    # skill tests: with and without the skill
+│   └── evals/                    # skill tests: with and without the skill (scripts/gen_evals.py)
 ├── tests/                        # hook tests: allowed and denied calls per role
 └── docs/
     ├── design.md                 # this document
