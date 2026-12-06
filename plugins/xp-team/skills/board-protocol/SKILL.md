@@ -104,6 +104,8 @@ Commit small, one logical change per commit, with an imperative subject and a bo
 
 A PR is a branch plus its record, committed on that branch. `scripts/merge-pr` refuses a branch without one. Fill every section of the record. For Gates 1 and 2, the two review sections hold the cross-check results instead. With an external adapter, the record's Card snapshot section holds snapshot card for each card the gate approves, taken when the status becomes waiting. When the branch is ready, set `Status: waiting for human` and `Waiting since`, commit, and tell the human the exact action: `scripts/merge-pr <branch>`, run from the main checkout in their own terminal, or for Gate 1 the action check approval names.
 
+A record never leaves a check to someone ("the Tech Lead may confirm"). When a role's work raises a point for another role, the dispatcher puts it to that role before the gate and records the answer; anything only the human can decide goes in the record as a question for the human.
+
 ## Hands off
 
 These belong to the human, and the guard refuses them: committing, merging, rebasing or resetting on main; running `scripts/merge-pr` or any command in `human_only_commands`; turning a flag on; writing a gate approval anywhere, including moving a card to `approved` in a tracker. Promoting a card before its merge is writing a gate approval too; the guard cannot see every tracker call, so that rule is yours to keep. A role writes only its paths in `role_paths`, and only QA writes acceptance tests. When the guard refuses a call, it is right: report what you needed and stop that line of work.
