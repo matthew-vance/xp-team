@@ -45,12 +45,14 @@ An adapter is internal when cards are files in the repo (`markdown`) and externa
 
 **The team's own workflow.** xp-team's columns and in-flight markers are names for states, not the tracker's names. An external board maps them to the team's own statuses, labels or fields with `board.columns`, for example `{"approved": "Ready for Dev", "in-progress": "In Progress"}`; a state left out uses the adapter's default name. Statuses the team has that xp-team does not use are left alone, and cards without the adapter's marker for xp-team cards (a label, project or component the adapter names) are not xp-team's to touch. Wherever this skill names a column or marker, use its mapped name in the tracker.
 
-**Gate 1 on an external board.** `board.gate1` is `move` (the default for an external board) when an approver passes Gate 1 by moving the card to `approved` in the tracker, or `merge` when Gate 1 is the merge of `card/<id>`, as with the markdown board. `move` needs a tracker that records who changed a card's status and a bot account that is not an approver; where either is missing, use `merge`, and promote card moves the story to `approved` after the merge.
+**Gate 1 on an external board.** `board.gate1` is `move` (the default for an external board) when a human passes Gate 1 by moving the card to `approved` in the tracker, or `merge` when Gate 1 is the merge of `card/<id>`, as with the markdown board, and promote card moves the story to `approved` after the merge.
+
+`board.approvers` is optional. Left out or empty, any move to `approved` counts: agents never make that move, and the guard refuses the label writes it can see, but nothing checks who did it. Set it to a list of people and check approval also needs the tracker's history to show one of them made the move, which needs a tracker that records who changed a status and agents that act as their own account.
 
 An external adapter follows five rules:
 
 1. Agents never move a card to `approved` unless `board.gate1` is `merge` and the merge is on main: otherwise that move is the human's Gate 1 approval. They move a card to `ready`, `deployed-off` or `released` only through promote card, after the merge.
-2. Agents use the tracker as their own account, never as anyone in `board.approvers`; check approval only trusts a move an approver made.
+2. When `board.approvers` is set, agents use the tracker as their own account, never as an approver.
 3. While a branch is open, the card shows that branch's in-flight marker beside its approved column, never in place of it, so people reading the tracker see the work. Agents still read work in flight from branches.
 4. The working copy `.team/board/` is excluded from git, so cards never land on main.
 5. Before writing, check the tracker's card has not changed since the last read; if it has, read it again, re-apply the change and say so.

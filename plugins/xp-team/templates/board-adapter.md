@@ -7,7 +7,7 @@ the CLI command, MCP tool or API call, and what to read from its output. Keep it
 
 - Tracker: <name and where it lives, such as a project key or board URL>
 - Reached with: <CLI and how it signs in, or the MCP connector, or the API and where its token comes from>
-- Agents act as: <the bot account; it must not be one of the approvers>
+- Agents act as: <the account agents use; if board.approvers is set, it must not be one of them>
 - xp-team's cards: <how to tell them apart: a label, component, project or field>
 - Gate 1: <move or merge, as board.gate1 says; move only if the tracker records who changed a status>
 
@@ -29,10 +29,10 @@ the CLI command, MCP tool or API call, and what to read from its output. Keep it
 | write card | <check it has not changed since the last read, then save title and body; leave the column alone> |
 | list cards | <query xp-team's cards by column, level or parent; give stories and epics the column their children give them, as board-protocol says> |
 | record finding | <edit the Findings row in the worktree copy, then write card> |
-| check approval | <for move: where the tracker's history shows who moved the card to approved and when, and that it was an approver; for merge: Merge card/<id> on main> |
+| check approval | <for move: the card is at approved, and if board.approvers is set, where the tracker's history shows one of them moved it there; for merge: Merge card/<id> on main> |
 | promote card | <after the gate's merge is on main, set the column; add a note naming the merge; close the card at released> |
 | snapshot card | <the card's link, when it last changed, and its text, for the PR record's Card snapshot> |
 
 ## Breaches to report
 
-<Anything this tracker can show that breaks board-protocol: a card at approved no approver moved there, a later column without its merge, a marker with no open branch.>
+<Anything this tracker can show that breaks board-protocol: a card at approved no approver moved there (when board.approvers is set), a later column without its merge, a marker with no open branch.>
