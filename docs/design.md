@@ -136,9 +136,9 @@ The board is a port: cards live wherever the configured adapter keeps them, Mark
 | Personas and product rules | `docs/product/` |
 | Flags | the files the config names, every new flag off ([ADR 0004](adr/0004-keep-flags-in-a-repo-file.md)) |
 
-**Main shows approved state; branches show work in flight.** A card's `column` on main is its last approved state: `new`, `approved` (Gate 1), `ready` (Gate 2), `deployed-off` (Gate 3) or `released`. An open `card/<id>` branch means the card is in intake or refinement, `qa/<story id>` means breakdown and acceptance tests, and `task/<task id>` means implementation or review. A gate waits on the human when its PR record says `Status: waiting for human`. With an external tracker, agents move a card to an approved column only after its gate's merge is on main, and the PR record keeps a snapshot of what was approved.
+**Main shows approved state; branches show work in flight.** A card's `column` on main is its last approved state: `new`, `approved` (Gate 1), `ready` (Gate 2), `deployed-off` (Gate 3) or `released`. An open `card/<id>` branch means the card is in intake or refinement, `qa/<story id>` means breakdown and acceptance tests, and `task/<task id>` means implementation or review. A gate waits on the human when its PR record says `Status: waiting for human`. With an external tracker, Gate 1 is approved by a listed human moving the card to `approved` in the tracker, agents move cards to later columns only after the gate's merge is on main, and the PR record keeps a snapshot of what was handed over.
 
-**The board port** has seven operations: open, read, write and list cards, record a finding, promote a card after its merge, and snapshot a card for a PR record. Commands use only these; each adapter is one skill, `board-<adapter>`, chosen by `board.adapter` in the config. Adding Linear or Jira is a new adapter skill.
+**The board port** has eight operations: open, read, write and list cards, record a finding, check a Gate 1 approval, promote a card after its merge, and snapshot a card for a PR record. Commands use only these; each adapter is one skill, `board-<adapter>`, chosen by `board.adapter` in the config. Adding Linear or Jira is a new adapter skill.
 
 **Each card carries a fixed set of fields** in front matter, so agents can parse it:
 

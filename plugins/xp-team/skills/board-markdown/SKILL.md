@@ -15,5 +15,6 @@ Cards are Markdown files at `.team/board/<id>.md`, fields in front matter, commi
 | write card | Nothing beyond the commit: the file is the card. |
 | list cards | For each file in `git ls-tree --name-only main .team/board/`, read its front matter with `git show main:<path>` and filter on `column`, `level` or `parent`. Give each story and epic the column its children give it, as board-protocol says, before filtering by column. |
 | record finding | Edit the Findings table in the worktree's card and commit. |
+| check approval | Approved when `git log --merges --format='%H %an %ad %s' main` has `Merge card/<id>`: that commit's author and date say who and when. The action that approves: `scripts/merge-pr card/<id>`, run by the human from the main checkout. |
 | promote card | Nothing: the merged branch already set `column` on main. |
 | snapshot card | Nothing: the card file is in the branch's diff. The PR record names its path. |

@@ -16,11 +16,11 @@ You are the dispatcher, setting up a repo for the xp-team once. Everything lands
    3. The flag files, and the pattern that marks a flag on.
    4. The paths each role may write: product-owner, tech-lead, qa-engineer, backend-engineer. Start from `${CLAUDE_PLUGIN_ROOT}/templates/team-config.json`.
    5. Commands only a human may run, such as a merge script or a flag tool.
-   6. Where cards live: the board adapter. Offer `markdown` (cards in `.team/board/`, recommended when nothing else is in use) and `github-issues` (recommended when the repo's GitHub remote already uses issues), and say another tracker needs its own `board-<adapter>` skill first. For `github-issues`, confirm `board.repo`.
+   6. Where cards live: the board adapter. Offer `markdown` (cards in `.team/board/`, recommended when nothing else is in use) and `github-issues` (recommended when the repo's GitHub remote already uses issues), and say another tracker needs its own `board-<adapter>` skill first. For `github-issues`, confirm `board.repo` and ask for `board.approvers`, the GitHub logins of the humans who approve Gate 1 by moving a card.
    7. Who the product is for: the first personas, one or two lines each (who they are, what they want, how they use the product). Recommend them from the README and the code's entry points.
 
 3. **Write.** Create branch `setup/xp-team` in a worktree at `.claude/worktrees/setup-xp-team`, after excluding `.claude/worktrees/` as the board protocol shows. Write:
-   - `.team/config.json` from the answers, with `board.adapter` (and `board.repo` for `github-issues`).
+   - `.team/config.json` from the answers, with `board.adapter` (and `board.repo` and `board.approvers` for `github-issues`).
    - `docs/product/personas.md` from the answers: one heading per persona, with what they want, what they care about and how they use the product.
    - `.team/prs/` and `.team/ledger/`, each with a `.gitkeep`, and `.team/board/` with one too for the markdown adapter. For an external adapter, do its setup instead, as its `board-<adapter>` skill says, and list in the record what it created in the tracker.
    - A block in `CLAUDE.md`, created if missing, between `<!-- xp-team -->` and `<!-- /xp-team -->`, saying the repo is run by the xp-team plugin, that `/xp-team:team` says what to do next, and that main changes only through `scripts/merge-pr`.

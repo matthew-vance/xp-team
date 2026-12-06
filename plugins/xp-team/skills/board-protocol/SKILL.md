@@ -35,36 +35,40 @@ A card id is `<number>-<slug>`, the number padded to four digits and unique acro
 | write card | Save the worktree's `.team/board/<id>.md` to the board, after the commit that changed it. |
 | list cards | Cards in their approved state, filtered by column, level or parent, with their front matter. A story's or epic's column is the state its children give it (below), so filtering by column finds a story by that state. |
 | record finding | Add or update a row in a card's Findings table. |
+| check approval | Whether a story has passed Gate 1, who approved it and when, and the exact action that approves it. |
 | promote card | Move a card to the column its gate's merge gave it, once that merge is on main. |
 | snapshot card | The card's text as handed to a gate, for its PR record. |
 
 Roles only ever read and edit `.team/board/<id>.md` in a worktree. The dispatcher runs the operations around them: read card before calling a role on a card, write card after each commit that changes one.
 
-An adapter is internal when cards are files in the repo (`markdown`) and external when they live in a tracker (`github-issues`). An external adapter follows four rules:
+An adapter is internal when cards are files in the repo (`markdown`) and external when they live in a tracker (`github-issues`). An external adapter follows five rules:
 
-1. Agents never set an approved column (`approved`, `ready`, `deployed-off`, `released`) except through promote card, after the merge.
-2. While a branch is open, the card shows that branch's in-flight marker beside its approved column, never in place of it, so people reading the tracker see the work. Agents still read work in flight from branches.
-3. The working copy `.team/board/` is excluded from git, so cards never land on main.
-4. Before writing, check the tracker's card has not changed since the last read; if it has, read it again, re-apply the change and say so.
+1. Agents never move a card to `approved`: on an external board that move is the human's Gate 1 approval. They move a card to `ready`, `deployed-off` or `released` only through promote card, after the merge.
+2. Agents use the tracker as their own account, never as anyone in `board.approvers`; check approval only trusts a move an approver made.
+3. While a branch is open, the card shows that branch's in-flight marker beside its approved column, never in place of it, so people reading the tracker see the work. Agents still read work in flight from branches.
+4. The working copy `.team/board/` is excluded from git, so cards never land on main.
+5. Before writing, check the tracker's card has not changed since the last read; if it has, read it again, re-apply the change and say so.
 
 ## Main shows approved state; branches show work in flight
 
-Main only changes when the human runs `scripts/merge-pr <branch>`. That merge is the gate approval, and the `Merge <branch>` commit is its record. So:
+Main only changes when the human runs `scripts/merge-pr <branch>`. That merge is the gate approval for Gates 2 and 3, and the `Merge <branch>` commit is its record. Gate 1 is approved the way check approval says: with the markdown board it is the merge of `card/<id>` too; with an external board it is an approver moving the card to `approved` in the tracker. So:
 
 - A card's approved column is one of: `new` (a human wrote it, nothing approved yet), `approved` (story passed Gate 1), `ready` (task passed Gate 2), `deployed-off` (task passed Gate 3), `released` (the human turned the flag on, or the task had `flag: none`).
 - When work on a branch should move a card, set `column` in the worktree's card to the value it should have once the branch merges. The open branch itself says where the card is now. With an internal adapter that value is committed and the merge carries it; an external adapter keeps the approved column until promote card.
 
 | Open branch | Card is | In-flight marker | Gate it ends at | Its merge promotes |
 |---|---|---|---|---|
-| `card/<story id>` | in intake or refinement | `refining` | Gate 1 | the story to `approved` |
+| `card/<story id>` | in intake or refinement | `refining` | Gate 1 | the story to `approved` (markdown; on an external board the approver's move does it, and the branch carries on into `qa/<story id>`) |
 | `qa/<story id>` | in breakdown and acceptance tests | `breaking-down` | Gate 2 | each of the story's task cards to `ready` |
 | `task/<task id>` | in progress or in review | `in-progress` | Gate 3 | the task to `deployed-off`, or `released` with `flag: none` |
 
 Nothing moves a story or epic after Gate 1, so its state comes from its children: list cards with `parent: <id>` and take the least advanced of their approved columns, in the order `ready`, `deployed-off`, `released`. A story whose tasks are all `released` is released; one with any task still `ready` is `ready`. A story with no task cards in an approved column keeps its own column. An epic takes its state from its stories the same way. This is read, never written: no commit, no gate and no promote card changes a story's stored column, and it works the same for every adapter. Wherever a command reads a story's or epic's column, it means this state.
 
-A gate is waiting on the human when its branch is not merged into main and its PR record says `Status: waiting for human`. Records on main keep that status after the merge, so a record on main alone means nothing is waiting: the merge is the approval. Read state with git, not memory: `git branch --list 'card/*' 'qa/*' 'task/*' --no-merged main`, `git log --merges --oneline main`, and `git show <branch>:<path>`. This is the same for every adapter.
+On an external board, `qa/<story id>` starts from `card/<story id>` when that branch is unmerged, so Gate 1's record and any product notes reach main with Gate 2's merge. A `card/` branch whose story check approval passes is no longer in refinement: treat it as part of the story's `qa/` work.
 
-A card in an approved column with no matching merge on main (for a `ready` task, its story's `qa/` merge) is a breach: report it to the human and do not act on that column. The adapter skill lists any other breaches it can see.
+A gate is waiting on the human when its branch is not merged into main, its PR record says `Status: waiting for human`, and for Gate 1, check approval does not pass yet. Records on main keep that status after the merge, so a record on main alone means nothing is waiting: the merge is the approval. Read state with git, not memory: `git branch --list 'card/*' 'qa/*' 'task/*' --no-merged main`, `git log --merges --oneline main`, and `git show <branch>:<path>`. This is the same for every adapter.
+
+A card in an approved column that check approval or the matching merge on main does not back (for a `ready` task, its story's `qa/` merge) is a breach: report it to the human and do not act on that column. The adapter skill lists any other breaches it can see.
 
 ## Starting a command
 
@@ -90,8 +94,8 @@ Commit small, one logical change per commit, with an imperative subject and a bo
 
 ## Local PRs
 
-A PR is a branch plus its record, committed on that branch. `scripts/merge-pr` refuses a branch without one. Fill every section of the record. For Gates 1 and 2, the two review sections hold the cross-check results instead. With an external adapter, the record's Card snapshot section holds snapshot card for each card the gate approves, taken when the status becomes waiting. When the branch is ready, set `Status: waiting for human` and `Waiting since`, commit, and tell the human the exact command: `scripts/merge-pr <branch>`, run from the main checkout in their own terminal.
+A PR is a branch plus its record, committed on that branch. `scripts/merge-pr` refuses a branch without one. Fill every section of the record. For Gates 1 and 2, the two review sections hold the cross-check results instead. With an external adapter, the record's Card snapshot section holds snapshot card for each card the gate approves, taken when the status becomes waiting. When the branch is ready, set `Status: waiting for human` and `Waiting since`, commit, and tell the human the exact action: `scripts/merge-pr <branch>`, run from the main checkout in their own terminal, or for Gate 1 the action check approval names.
 
 ## Hands off
 
-These belong to the human, and the guard refuses them: committing, merging, rebasing or resetting on main; running `scripts/merge-pr` or any command in `human_only_commands`; turning a flag on; writing a gate approval anywhere. Setting an approved column in a tracker before its merge is writing a gate approval; the guard cannot see tracker calls, so that rule is yours to keep. A role writes only its paths in `role_paths`, and only QA writes acceptance tests. When the guard refuses a call, it is right: report what you needed and stop that line of work.
+These belong to the human, and the guard refuses them: committing, merging, rebasing or resetting on main; running `scripts/merge-pr` or any command in `human_only_commands`; turning a flag on; writing a gate approval anywhere, including moving a card to `approved` in a tracker. Promoting a card before its merge is writing a gate approval too; the guard cannot see every tracker call, so that rule is yours to keep. A role writes only its paths in `role_paths`, and only QA writes acceptance tests. When the guard refuses a call, it is right: report what you needed and stop that line of work.

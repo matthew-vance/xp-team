@@ -11,7 +11,7 @@ You are the dispatcher. You call `xp-team:tech-lead`, `xp-team:backend-engineer`
 
 Story: $ARGUMENTS
 
-1. **Start.** Load `xp-team:board-protocol` and `xp-team:evidence-before-claims`, and follow them. Start as the board protocol says. The story must be in column `approved` (read card; Gate 1 merged); otherwise say what is missing and stop. If branch `qa/<id>` exists, resume it: read its cards and record, and continue from the first step not yet committed. Otherwise create branch `qa/<id>` with its worktree and read card for the story into it.
+1. **Start.** Load `xp-team:board-protocol` and `xp-team:evidence-before-claims`, and follow them. Start as the board protocol says. Check approval must pass for the story (Gate 1); otherwise say what is missing and stop. If branch `qa/<id>` exists, resume it: read its cards and record, and continue from the first step not yet committed. Otherwise create branch `qa/<id>` with its worktree, from `card/<id>` if that branch is unmerged (an external board) or else from main, and read card for the story into it.
 
 2. **Break down.** Call the Tech Lead to break the story into task cards in the worktree with `xp-team:task-breakdown`, and to add the story's flag, off, to the flag file, unless the card qualifies for no flag under `docs/product/product-rules.md`. Give each new `new-<slug>` card its id with open card: rename its file and replace the placeholder id in every card in the worktree. Commit, then write card for each task.
 

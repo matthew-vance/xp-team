@@ -17,7 +17,7 @@ def operations(skill: Path) -> list[str]:
 class BoardAdapterTest(unittest.TestCase):
     def test_every_adapter_covers_the_port(self) -> None:
         port = [op for op in operations(SKILLS / "board-protocol/SKILL.md") if op != "operation"]
-        self.assertEqual(len(port), 7, port)
+        self.assertEqual(len(port), 8, port)
         adapters = sorted(SKILLS.glob("board-*/SKILL.md"))
         adapters = [a for a in adapters if a.parent.name != "board-protocol"]
         self.assertGreaterEqual(len(adapters), 2)

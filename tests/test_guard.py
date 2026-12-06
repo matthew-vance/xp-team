@@ -132,6 +132,15 @@ class GuardTest(unittest.TestCase):
             ("view pr is fine", DISPATCHER, "Bash", {"command": "gh pr view 3 --json reviews"}, "allow"),
         ])
 
+    def test_no_agent_moves_a_card_to_approved(self) -> None:
+        self.check([
+            ("add label", DISPATCHER, "Bash", {"command": "gh issue edit 42 -R o/r --remove-label col:new --add-label col:approved"}, "deny"),
+            ("create approved", PO, "Bash", {"command": "gh issue create --title x --label xp-team --label col:approved"}, "deny"),
+            ("label via api", DISPATCHER, "Bash", {"command": "gh api repos/o/r/issues/42/labels -f 'labels[]=col:approved'"}, "deny"),
+            ("listing approved is fine", DISPATCHER, "Bash", {"command": "gh issue list --label xp-team --label col:approved --json number"}, "allow"),
+            ("promote after merge is fine", DISPATCHER, "Bash", {"command": "gh issue edit 43 --remove-label col:approved --add-label col:ready"}, "allow"),
+        ])
+
     def test_every_slice_role_can_update_board_cards(self) -> None:
         card = self.path(".team/board/0007-checkout.md")
         self.check([

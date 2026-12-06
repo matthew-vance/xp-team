@@ -19,4 +19,4 @@ Load `xp-team:board-protocol` and its adapter. Find the gate's branch and PR rec
 
 **Gate 4, release:** stays a checklist in this slice. Monitoring healthy; who gets it first; rollback plan (turn the flag off). The human turns the flag on themselves.
 
-End with the action that approves the gate, word for word: for Gates 1 to 3, `scripts/merge-pr <branch>`, run by the human from the main checkout in their own terminal. Say plainly if any item is ✗, and that approving is their call.
+End with the action that approves the gate, word for word: for Gate 1, the action check approval names; for Gates 2 and 3, `scripts/merge-pr <branch>`, run by the human from the main checkout in their own terminal. Say plainly if any item is ✗, and that approving is their call.
