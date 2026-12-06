@@ -138,7 +138,8 @@ def check_bash(agent: str | None, command: str, roots: list[Path], config: dict)
     # ponytail: on an external board, Gate 1 is a human moving the card to
     # approved. Catches gh label writes only; the adapter's approver check on
     # the tracker's history is what actually holds the rule.
-    if re.search(r"\bgh\s+(issue\s+(edit|create)|api)\b[^;&|]*(--add-label|--label|-l|/labels)\b[^;&|]*col:approved", command):
+    approved = re.escape(config.get("board", {}).get("columns", {}).get("approved", "col:approved"))
+    if re.search(rf"\bgh\s+(issue\s+(edit|create)|api)\b[^;&|]*(--add-label|--label|-l|/labels)\b[^;&|]*{approved}", command):
         return "Only a human approves Gate 1 by moving a card to approved."
 
     main = config["main_branch"]

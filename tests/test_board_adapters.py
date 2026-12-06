@@ -25,6 +25,10 @@ class BoardAdapterTest(unittest.TestCase):
             with self.subTest(adapter=adapter.parent.name):
                 self.assertEqual([op for op in operations(adapter) if op != "operation"], port)
 
+    def test_custom_adapter_template_covers_the_port(self) -> None:
+        port = [op for op in operations(SKILLS / "board-protocol/SKILL.md") if op != "operation"]
+        self.assertEqual([op for op in operations(PLUGIN / "templates/board-adapter.md") if op != "operation"], port)
+
     def test_template_names_an_adapter_that_exists(self) -> None:
         config = json.loads((PLUGIN / "templates/team-config.json").read_text())
         self.assertTrue((SKILLS / f"board-{config['board']['adapter']}/SKILL.md").exists())

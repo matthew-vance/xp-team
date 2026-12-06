@@ -138,7 +138,7 @@ The board is a port: cards live wherever the configured adapter keeps them, Mark
 
 **Main shows approved state; branches show work in flight.** A card's `column` on main is its last approved state: `new`, `approved` (Gate 1), `ready` (Gate 2), `deployed-off` (Gate 3) or `released`. An open `card/<id>` branch means the card is in intake or refinement, `qa/<story id>` means breakdown and acceptance tests, and `task/<task id>` means implementation or review. A gate waits on the human when its PR record says `Status: waiting for human`. With an external tracker, Gate 1 is approved by a listed human moving the card to `approved` in the tracker, agents move cards to later columns only after the gate's merge is on main, and the PR record keeps a snapshot of what was handed over.
 
-**The board port** has eight operations: open, read, write and list cards, record a finding, check a Gate 1 approval, promote a card after its merge, and snapshot a card for a PR record. Commands use only these; each adapter is one skill, `board-<adapter>`, chosen by `board.adapter` in the config. Adding Linear or Jira is a new adapter skill.
+**The board port** has eight operations: open, read, write and list cards, record a finding, check a Gate 1 approval, promote a card after its merge, and snapshot a card for a PR record. Commands use only these. `board.adapter` in the config picks a built-in adapter skill (`markdown`, `github-issues`) or `custom`, an adapter file in the team's repo that /setup-team writes with them, so any tracker an agent can reach works. `board.columns` maps xp-team's states to the team's own statuses.
 
 **Each card carries a fixed set of fields** in front matter, so agents can parse it:
 

@@ -26,7 +26,7 @@ A card id is `<number>-<slug>`, the number padded to four digits and unique acro
 
 ## The board port
 
-`board.adapter` in the config names the adapter, and the skill `xp-team:board-<adapter>` says how to do each operation below. With no `board` key the adapter is `markdown`. Load the adapter skill along with this one, and reach cards only through these operations:
+`board.adapter` in the config names the adapter. With no `board` key it is `markdown`. The built-in adapters are skills, `xp-team:board-markdown` and `xp-team:board-github-issues`. Any other tracker uses `custom`: the adapter is the Markdown file `board.adapter_file` names (default `.team/board-adapter.md`) in the repo, written at setup from `${CLAUDE_PLUGIN_ROOT}/templates/board-adapter.md`, and it says how to do each operation with whatever reaches that tracker (a CLI, an MCP connector, an API). Read the adapter, skill or file, along with this skill, and reach cards only through these operations:
 
 | Operation | Does |
 |---|---|
@@ -41,9 +41,15 @@ A card id is `<number>-<slug>`, the number padded to four digits and unique acro
 
 Roles only ever read and edit `.team/board/<id>.md` in a worktree. The dispatcher runs the operations around them: read card before calling a role on a card, write card after each commit that changes one.
 
-An adapter is internal when cards are files in the repo (`markdown`) and external when they live in a tracker (`github-issues`). An external adapter follows five rules:
+An adapter is internal when cards are files in the repo (`markdown`) and external when they live in a tracker (`github-issues`, or a `custom` one).
 
-1. Agents never move a card to `approved`: on an external board that move is the human's Gate 1 approval. They move a card to `ready`, `deployed-off` or `released` only through promote card, after the merge.
+**The team's own workflow.** xp-team's columns and in-flight markers are names for states, not the tracker's names. An external board maps them to the team's own statuses, labels or fields with `board.columns`, for example `{"approved": "Ready for Dev", "in-progress": "In Progress"}`; a state left out uses the adapter's default name. Statuses the team has that xp-team does not use are left alone, and cards without the adapter's marker for xp-team cards (a label, project or component the adapter names) are not xp-team's to touch. Wherever this skill names a column or marker, use its mapped name in the tracker.
+
+**Gate 1 on an external board.** `board.gate1` is `move` (the default for an external board) when an approver passes Gate 1 by moving the card to `approved` in the tracker, or `merge` when Gate 1 is the merge of `card/<id>`, as with the markdown board. `move` needs a tracker that records who changed a card's status and a bot account that is not an approver; where either is missing, use `merge`, and promote card moves the story to `approved` after the merge.
+
+An external adapter follows five rules:
+
+1. Agents never move a card to `approved` unless `board.gate1` is `merge` and the merge is on main: otherwise that move is the human's Gate 1 approval. They move a card to `ready`, `deployed-off` or `released` only through promote card, after the merge.
 2. Agents use the tracker as their own account, never as anyone in `board.approvers`; check approval only trusts a move an approver made.
 3. While a branch is open, the card shows that branch's in-flight marker beside its approved column, never in place of it, so people reading the tracker see the work. Agents still read work in flight from branches.
 4. The working copy `.team/board/` is excluded from git, so cards never land on main.
@@ -51,20 +57,20 @@ An adapter is internal when cards are files in the repo (`markdown`) and externa
 
 ## Main shows approved state; branches show work in flight
 
-Main only changes when the human runs `scripts/merge-pr <branch>`. That merge is the gate approval for Gates 2 and 3, and the `Merge <branch>` commit is its record. Gate 1 is approved the way check approval says: with the markdown board it is the merge of `card/<id>` too; with an external board it is an approver moving the card to `approved` in the tracker. So:
+Main only changes when the human runs `scripts/merge-pr <branch>`. That merge is the gate approval for Gates 2 and 3, and the `Merge <branch>` commit is its record. Gate 1 is approved the way check approval says: with the markdown board it is the merge of `card/<id>` too; with an external board and `board.gate1: move` it is an approver moving the card to `approved` in the tracker. So:
 
 - A card's approved column is one of: `new` (a human wrote it, nothing approved yet), `approved` (story passed Gate 1), `ready` (task passed Gate 2), `deployed-off` (task passed Gate 3), `released` (the human turned the flag on, or the task had `flag: none`).
 - When work on a branch should move a card, set `column` in the worktree's card to the value it should have once the branch merges. The open branch itself says where the card is now. With an internal adapter that value is committed and the merge carries it; an external adapter keeps the approved column until promote card.
 
 | Open branch | Card is | In-flight marker | Gate it ends at | Its merge promotes |
 |---|---|---|---|---|
-| `card/<story id>` | in intake or refinement | `refining` | Gate 1 | the story to `approved` (markdown; on an external board the approver's move does it, and the branch carries on into `qa/<story id>`) |
+| `card/<story id>` | in intake or refinement | `refining` | Gate 1 | the story to `approved` (on an external board with `board.gate1: move` the approver's move does it, and the branch carries on into `qa/<story id>`) |
 | `qa/<story id>` | in breakdown and acceptance tests | `breaking-down` | Gate 2 | each of the story's task cards to `ready` |
 | `task/<task id>` | in progress or in review | `in-progress` | Gate 3 | the task to `deployed-off`, or `released` with `flag: none` |
 
 Nothing moves a story or epic after Gate 1, so its state comes from its children: list cards with `parent: <id>` and take the least advanced of their approved columns, in the order `ready`, `deployed-off`, `released`. A story whose tasks are all `released` is released; one with any task still `ready` is `ready`. A story with no task cards in an approved column keeps its own column. An epic takes its state from its stories the same way. This is read, never written: no commit, no gate and no promote card changes a story's stored column, and it works the same for every adapter. Wherever a command reads a story's or epic's column, it means this state.
 
-On an external board, `qa/<story id>` starts from `card/<story id>` when that branch is unmerged, so Gate 1's record and any product notes reach main with Gate 2's merge. A `card/` branch whose story check approval passes is no longer in refinement: treat it as part of the story's `qa/` work.
+With `board.gate1: move`, `qa/<story id>` starts from `card/<story id>` when that branch is unmerged, so Gate 1's record and any product notes reach main with Gate 2's merge. A `card/` branch whose story passes check approval is no longer in refinement: treat it as part of the story's `qa/` work.
 
 A gate is waiting on the human when its branch is not merged into main, its PR record says `Status: waiting for human`, and for Gate 1, check approval does not pass yet. Records on main keep that status after the merge, so a record on main alone means nothing is waiting: the merge is the approval. Read state with git, not memory: `git branch --list 'card/*' 'qa/*' 'task/*' --no-merged main`, `git log --merges --oneline main`, and `git show <branch>:<path>`. This is the same for every adapter.
 

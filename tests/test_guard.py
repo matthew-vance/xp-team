@@ -141,6 +141,14 @@ class GuardTest(unittest.TestCase):
             ("promote after merge is fine", DISPATCHER, "Bash", {"command": "gh issue edit 43 --remove-label col:approved --add-label col:ready"}, "allow"),
         ])
 
+    def test_approved_label_follows_the_teams_column_names(self) -> None:
+        config = json.loads((self.repo / ".team/config.json").read_text())
+        config["board"] = {"adapter": "github-issues", "columns": {"approved": "status: ready for dev"}}
+        (self.repo / ".team/config.json").write_text(json.dumps(config))
+        self.check([
+            ("mapped name", DISPATCHER, "Bash", {"command": "gh issue edit 42 --add-label 'status: ready for dev'"}, "deny"),
+        ])
+
     def test_every_slice_role_can_update_board_cards(self) -> None:
         card = self.path(".team/board/0007-checkout.md")
         self.check([

@@ -6,7 +6,7 @@ user-invocable: false
 
 # Board adapter: github-issues
 
-Each card is an issue in `board.repo` (`owner/name`; if missing, the repo `gh repo view --json nameWithOwner -q .nameWithOwner` names). `board.approvers` lists the GitHub logins of the humans who approve Gate 1. `gh` must be signed in as the team's bot account, never as an approver. This is an external adapter: follow board-protocol's four rules for one. Only the dispatcher runs `gh`; roles work on the worktree copy. Pass `-R <board.repo>` on every call.
+Each card is an issue in `board.repo` (`owner/name`; if missing, the repo `gh repo view --json nameWithOwner -q .nameWithOwner` names). `board.approvers` lists the GitHub logins of the humans who approve Gate 1. `gh` must be signed in as the team's bot account, never as an approver. This is an external adapter: follow board-protocol's five rules for one. Only the dispatcher runs `gh`; roles work on the worktree copy. Pass `-R <board.repo>` on every call.
 
 ## How a card maps to an issue
 
@@ -16,7 +16,7 @@ Each card is an issue in `board.repo` (`owner/name`; if missing, the repo `gh re
 - **Id:** the issue number padded to four digits, then a kebab-case slug of the title: issue 42 is `0042-custom-codes`. The id goes in the yaml block, and its number finds the issue again.
 - **Closed** means `released`.
 
-The `col:` label is the card's column. The `column` field in the yaml block is the column the open branch asks for; only promote card turns it into a label. A card a human opens with the `xp-team` label and no `col:` label is `new`; add `col:new` and fill the yaml block from the card template when you first read it.
+The label names here are the defaults; `board.columns` renames any of them (`{"approved": "status: ready for dev"}`), and every command below uses the mapped name. The `col:` label is the card's column. The `column` field in the yaml block is the column the open branch asks for; only promote card turns it into a label. A card a human opens with the `xp-team` label and no `col:` label is `new`; add `col:new` and fill the yaml block from the card template when you first read it.
 
 ## Operations
 
@@ -27,8 +27,8 @@ The `col:` label is the card's column. The `column` field in the yaml block is t
 | write card | Check `updatedAt` still matches `.team/board/<id>.updated`; if not, read card again and re-apply the change. Then `gh issue edit <n> --title "<title>" --body-file <file>`, the body built as above from the worktree copy, and save the new `updatedAt`. Leave labels alone. |
 | list cards | `gh issue list --label xp-team --label col:<column> --state all --limit 1000 --json number,title,labels,body`, adding `--label level:<level>` when filtering by level; filter on `parent` from each yaml block. Give each story and epic the column its children give it, as board-protocol says, before filtering by column. |
 | record finding | In the worktree copy, add or update the Findings row, then write card. |
-| check approval | Read the issue's events page by page, `gh api 'repos/<board.repo>/issues/<n>/events?per_page=100&page=<p>'`, until a page comes back short. Approved when the last `labeled` event for `col:approved` has no later `unlabeled` event for it and its `actor.login` is in `board.approvers`; its `actor.login` and `created_at` say who and when. The action that approves: an approver moves the issue to approved in GitHub, swapping its `col:new` label for `col:approved`. |
-| promote card | Gate 1 has nothing to promote: once check approval passes, remove a leftover `col:new` and comment `Gate 1 approved by <login> at <time>`. For Gates 2 and 3, first check `git log --merges --format=%s main` holds `Merge <branch>` for the card's gate. Then `gh issue edit <n> --remove-label col:<old> --remove-label flow:<flow> --add-label col:<new>` with the column from board-protocol's table, and `gh issue comment <n> --body "Gate <n> approved: Merge <branch> (<short sha>)"`. For `released`, also `gh issue close <n> --reason completed`. A task whose flag is on in main's flag file is promoted from `deployed-off` to `released` the same way, naming the flag commit. |
+| check approval | With `board.gate1: merge`, as the markdown adapter does it. Otherwise read the issue's events page by page, `gh api 'repos/<board.repo>/issues/<n>/events?per_page=100&page=<p>'`, until a page comes back short. Approved when the last `labeled` event for `col:approved` has no later `unlabeled` event for it and its `actor.login` is in `board.approvers`; its `actor.login` and `created_at` say who and when. The action that approves: an approver moves the issue to approved in GitHub, swapping its `col:new` label for `col:approved`. |
+| promote card | With `board.gate1: merge`, after `Merge card/<id>` is on main, swap `col:new` for `col:approved`. Otherwise Gate 1 has nothing to promote: once check approval passes, remove a leftover `col:new` and comment `Gate 1 approved by <login> at <time>`. For Gates 2 and 3, first check `git log --merges --format=%s main` holds `Merge <branch>` for the card's gate. Then `gh issue edit <n> --remove-label col:<old> --remove-label flow:<flow> --add-label col:<new>` with the column from board-protocol's table, and `gh issue comment <n> --body "Gate <n> approved: Merge <branch> (<short sha>)"`. For `released`, also `gh issue close <n> --reason completed`. A task whose flag is on in main's flag file is promoted from `deployed-off` to `released` the same way, naming the flag commit. |
 | snapshot card | `gh issue view <n> --json url,updatedAt` and the worktree copy. Paste the card under the record's Card snapshot heading as `### <id>`, the issue URL and `updatedAt`, then the card in a fenced `markdown` block. |
 
 ## Setting up
