@@ -14,6 +14,7 @@ Acceptance tests are the customer's tests: one per scenario, run against the sys
 - Test at the boundary the scenario speaks about: an HTTP request against the running service, or a call on a port, wired with the repo's in-memory adapters. No database or network beyond localhost.
 - Copy the shape of the repo's existing acceptance tests and support helpers before writing anything new. Add a helper to the shared support folder only when two tasks need it.
 - Name each test with its scenario's Given-When-Then line, so a failure reads as a broken scenario.
+- A check that passes before any code exists, such as one guarding existing behaviour or config, may sit outside the `PENDING` skip. Name each such check in the PR record as ungated.
 - Cover the flag: scenarios run with the task's flag on; one test checks that with the flag off, existing behaviour is unchanged.
 
 ## Pending, then gating
