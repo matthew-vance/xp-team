@@ -99,6 +99,8 @@ git worktree add .claude/worktrees/<branch-dashed> <branch>           # existing
 
 Run every command in a worktree as `cd <absolute worktree path> && <command>`, and use absolute paths for file tools. The guard reads the leading `cd` to tell which branch you are on.
 
+To try code outside the branch (a mutation, a scratch implementation, a test against an older commit), make a scratch copy in a temporary folder with `git archive <commit> | tar -x -C <dir>`, then run in it with `cd <dir> && <command>`. Never `cp` from the acceptance-test folder: the guard reads any shell write that names that folder as an edit to it, and refuses it.
+
 Commit small, one logical change per commit, with an imperative subject and a body that says why. Push nothing to git; there is no remote. An external adapter's tracker calls are not git pushes.
 
 ## Local PRs
