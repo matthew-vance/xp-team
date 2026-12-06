@@ -6,6 +6,7 @@
 - Status: <draft | waiting for human>
 - Waiting since: <YYYY-MM-DD HH:MM, when Status became waiting>
 - Approve with: scripts/merge-pr <branch>
+- Plugin: xp-team <version, from plugin.json, as of the last command that wrote this record>
 
 ## What and why
 

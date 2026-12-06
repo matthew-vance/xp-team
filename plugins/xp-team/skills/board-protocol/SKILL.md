@@ -84,6 +84,7 @@ Every command that changes anything starts the same way, after loading this skil
 
 1. Remove the worktree and branch of every merged branch: `git worktree remove .claude/worktrees/<branch-dashed> && git branch -d <branch>`.
 2. Promote card for every card whose gate has merged but whose column has not moved yet. With the `markdown` adapter the merge already moved it, so there is nothing to do.
+3. Read the plugin version from `"version"` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`. Set the PR record's `Plugin:` line to `xp-team <version>` whenever you write the record, and name the version in your report, so a session running stale skills shows in the record and the report.
 
 ## Working on a branch
 
