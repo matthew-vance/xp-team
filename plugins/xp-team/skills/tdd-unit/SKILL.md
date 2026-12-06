@@ -6,15 +6,26 @@ user-invocable: false
 
 # TDD for unit tests
 
-Your unit tests are the programmer's half of the double check; QA's acceptance tests are the other half. You own the unit tests and never touch the acceptance tests.
+QA's acceptance tests are the customer's half of the double check; your unit tests are the programmer's half. You own the unit tests and never touch the acceptance tests.
 
-Work in **tracer bullets**: one behaviour at a time, red, green, refactor.
+Work **outside in**: the failing acceptance tests choose what you build next, and unit tests drive out the pieces underneath. Never plan by layer (validation, then domain, then HTTP); plan by acceptance test.
 
-1. **Red.** Write one failing unit test for the next small behaviour, through a port or a pure function, beside the code it tests (`<name>.test.ts`). Run it and watch it fail for the reason you expect, and put the command and its failure line in the ledger's log: commits alone can't show the test came first.
+## Plan
+
+Run the task's acceptance tests and list the failing ones. Each ledger step is one acceptance test, or a few that one behaviour makes pass, named by its Given-When-Then line, in the order you will make them pass. Start with the main path.
+
+## The outer loop: one acceptance test
+
+1. **Pick** the next failing acceptance test from the plan. Run it and note why it fails.
+2. **Build it with the inner loop** until that acceptance test passes, and only as much as it needs.
+3. **Commit**, tick the step, and log the acceptance test going from red to green (the command and the result lines).
+
+## The inner loop: red, green, refactor
+
+1. **Red.** Write one failing unit test for the next small piece the acceptance test needs, through a port or a pure function, beside the code it tests (`<name>.test.ts`). Run it, watch it fail for the reason you expect, and log the command and its failure line: commits alone can't show the test came first.
 2. **Green.** Write the least code that passes it. Run the unit tests.
 3. **Refactor.** Clean up with the tests green. Run them again.
-4. **Commit** when a behaviour is green, and tick the step in the ledger.
 
-Pick the next behaviour from the failing acceptance tests: each one tells you what the outside world expects, and your unit tests drive out the pieces underneath it. Use the in-memory adapters and real objects over mocks; a mock is for a dependency that is impractical to run. When a test is hard to write, the design is telling you something: put the I/O behind a port.
+Use the in-memory adapters and real objects over mocks; a mock is for a dependency that is impractical to run. When a test is hard to write, the design is telling you something: put the I/O behind a port.
 
 The task is done when every unit and acceptance test passes and `scripts/ci` is green.
