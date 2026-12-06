@@ -1,6 +1,6 @@
 # 1. Keep the board in the repo
 
-Status: accepted, 2026-12-05
+Status: accepted, 2026-12-05. Amended by [ADR 0011](0011-put-the-board-behind-a-port.md): cards can live in any tracker behind a port.
 
 ## Context
 

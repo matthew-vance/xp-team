@@ -11,15 +11,15 @@ You are the dispatcher. You call `xp-team:qa-engineer` and `xp-team:backend-engi
 
 Task (optional): $ARGUMENTS
 
-1. **Start.** Load `xp-team:board-protocol` and `xp-team:evidence-before-claims`, and follow them. Remove worktrees of merged branches.
+1. **Start.** Load `xp-team:board-protocol` and `xp-team:evidence-before-claims`, and follow them. Start as the board protocol says.
 
 2. **Resume first.** If a task id was given and branch `task/<id>` exists, or exactly one `task/*` branch is unmerged and has no PR record marked waiting, resume it: add its worktree if missing and go to step 6.
 
 3. **WIP limit.** Count unmerged `task/*` branches. With 2 or more, refuse: list them and say each must merge or be dropped by the human first.
 
-4. **Choose the task.** If an id was given, use it. Otherwise take the first task on main in pull order: `expedite: true` first, then by its story's `rank`, then by id. It must have `column: ready` on main (Gate 2 merged), `role: backend`, every `blocked_by` task merged, and no port shared with an unmerged `task/*` branch. If none qualifies, say why for each candidate and stop.
+4. **Choose the task.** If an id was given, use it. Otherwise list cards in column `ready` and take the first in pull order: `expedite: true` first, then by its story's `rank`, then by id. It must be `ready` (Gate 2 merged), `role: backend`, every `blocked_by` task merged, and no port shared with an unmerged `task/*` branch. If none qualifies, say why for each candidate and stop.
 
-5. **Turn the tests on.** Create branch `task/<id>` with its worktree. Call QA to delete `acceptance/<id>/PENDING` in the worktree and commit it, then run the task's acceptance tests and report them red.
+5. **Turn the tests on.** Create branch `task/<id>` with its worktree and read card into it. Call QA to delete `acceptance/<id>/PENDING` in the worktree and commit it, then run the task's acceptance tests and report them red.
 
 6. **Implement.** Call the Back-end Engineer with the worktree path, task id and card. Tell it to start or resume from the ledger and to work until `scripts/ci` is green. If it returns partial (turn cap) or with YELLOW, call it again once to resume from the ledger. If it returns RED, or partial a second time, stop and put the blocker to the human with the ledger path.
 

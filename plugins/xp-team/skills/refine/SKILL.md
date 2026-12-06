@@ -11,7 +11,7 @@ You are the dispatcher. You run the flow, call role agents as subagents (`xp-tea
 
 Card: $ARGUMENTS
 
-1. **Start.** Load `xp-team:board-protocol` and `xp-team:evidence-before-claims`, and follow them. Remove worktrees of merged branches. Find the card: on branch `card/<id>` if it exists (add its worktree if missing), otherwise on main, in which case create branch `card/<id>` with its worktree. If the card is a task or is already past Gate 1, say which command fits instead and stop.
+1. **Start.** Load `xp-team:board-protocol` and `xp-team:evidence-before-claims`, and follow them. Start as the board protocol says. Find the card: on branch `card/<id>` if it exists (add its worktree if missing), otherwise create branch `card/<id>` with its worktree; then read card into the worktree. If the card is a task or is already past Gate 1, say which command fits instead and stop.
 
 2. **Shared understanding.** If `understanding_confirmed` is empty, the card skipped `/intake`: run the grilling session from `xp-team:grilling` with the card as the starting point, exactly as `/intake` steps 2 to 4 do, and write the confirmed block onto the card. Commit.
 
@@ -27,4 +27,4 @@ Card: $ARGUMENTS
 
 8. **Ready check.** Check the story against the Definition of Ready: persona named and defined in `docs/product/personas.md`; scenarios in Given-When-Then, including security, reliability and flag-off cases (a security or reliability case may instead be a human decision recorded on the card saying why there is none; name it in the PR record); interim security and reliability notes present; size agreed; open questions due by Gate 1 answered; every finding checked. Anything missing goes back to the step that fills it.
 
-9. **Hand to Gate 1.** Set `column: approved` on the branch. Fill the PR record: what and why, how to check, and in place of the two reviews a summary of the cross-checks and decisions. Set `Status: waiting for human` and `Waiting since`. Commit. Tell the human: read `.team/board/<id>.md` on the branch (`/xp-team:gate 1 <id>` shows the checklist), then approve by running `scripts/merge-pr card/<id>` from the main checkout. After the merge, `/xp-team:breakdown <id>` is next. End with the evidence status line.
+9. **Hand to Gate 1.** Set `column: approved` on the branch. Fill the PR record: what and why, how to check, and in place of the two reviews a summary of the cross-checks and decisions. Set `Status: waiting for human` and `Waiting since`. Commit. Tell the human: read the card on the branch, or its snapshot in the PR record with an external board (`/xp-team:gate 1 <id>` shows the checklist), then approve with the action check approval names: `scripts/merge-pr card/<id>` from the main checkout with the markdown board, or moving the card to approved in the tracker with an external one. After the approval, `/xp-team:breakdown <id>` is next. End with the evidence status line.

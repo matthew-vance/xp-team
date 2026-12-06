@@ -135,6 +135,13 @@ def check_bash(agent: str | None, command: str, roots: list[Path], config: dict)
     if re.search(r"\bgh\s+pr\s+merge\b", command) or re.search(r"\bgh\s+api\b[^;&|]*/pulls/\d+/merge\b", command):
         return "Only a human merges a gate PR."
 
+    # ponytail: on an external board, Gate 1 is a human moving the card to
+    # approved. Catches gh label writes only; the adapter's approver check on
+    # the tracker's history is what actually holds the rule.
+    approved = re.escape(config.get("board", {}).get("columns", {}).get("approved", "col:approved"))
+    if re.search(rf"\bgh\s+(issue\s+(edit|create)|api)\b[^;&|]*(--add-label|--label|-l|/labels)\b[^;&|]*{approved}", command):
+        return "Only a human approves Gate 1 by moving a card to approved."
+
     main = config["main_branch"]
     on_main = any(current_branch(root) == main for root in roots)
     if re.search(rf"\bgit\b[^;&|]*\b(branch\s+-f\s+{main}|update-ref\s+refs/heads/{main})\b", command) or (
