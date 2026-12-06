@@ -33,7 +33,7 @@ A card id is `<number>-<slug>`, the number padded to four digits and unique acro
 | open card | Reserve the next id for a new card, given its title, level and parent. Returns the id. |
 | read card | Put the card as it stands at `.team/board/<id>.md` in the worktree of the branch working on it, or return its approved state when no branch is open. |
 | write card | Save the worktree's `.team/board/<id>.md` to the board, after the commit that changed it. |
-| list cards | Cards in their approved state, filtered by column, level or parent, with their front matter. |
+| list cards | Cards in their approved state, filtered by column, level or parent, with their front matter. A story's or epic's column is the state its children give it (below), so filtering by column finds a story by that state. |
 | record finding | Add or update a row in a card's Findings table. |
 | promote card | Move a card to the column its gate's merge gave it, once that merge is on main. |
 | snapshot card | The card's text as handed to a gate, for its PR record. |
@@ -59,6 +59,8 @@ Main only changes when the human runs `scripts/merge-pr <branch>`. That merge is
 | `card/<story id>` | in intake or refinement | `refining` | Gate 1 | the story to `approved` |
 | `qa/<story id>` | in breakdown and acceptance tests | `breaking-down` | Gate 2 | each of the story's task cards to `ready` |
 | `task/<task id>` | in progress or in review | `in-progress` | Gate 3 | the task to `deployed-off`, or `released` with `flag: none` |
+
+Nothing moves a story or epic after Gate 1, so its state comes from its children: list cards with `parent: <id>` and take the least advanced of their approved columns, in the order `ready`, `deployed-off`, `released`. A story whose tasks are all `released` is released; one with any task still `ready` is `ready`. A story with no task cards in an approved column keeps its own column. An epic takes its state from its stories the same way. This is read, never written: no commit, no gate and no promote card changes a story's stored column, and it works the same for every adapter. Wherever a command reads a story's or epic's column, it means this state.
 
 A gate is waiting on the human when its branch is not merged into main and its PR record says `Status: waiting for human`. Records on main keep that status after the merge, so a record on main alone means nothing is waiting: the merge is the approval. Read state with git, not memory: `git branch --list 'card/*' 'qa/*' 'task/*' --no-merged main`, `git log --merges --oneline main`, and `git show <branch>:<path>`. This is the same for every adapter.
 

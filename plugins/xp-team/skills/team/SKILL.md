@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # /team
 
-Read only: change no file and run no other command. Load `xp-team:board-protocol` and its adapter, read the board with git and the adapter's list cards, and recommend the next move, most urgent first:
+Read only: change no file and run no other command. Load `xp-team:board-protocol` and its adapter, read the board with git and the adapter's list cards, taking each story's and epic's state from its children as the board protocol says, and recommend the next move, most urgent first:
 
 | Board state | Next move |
 |---|---|
