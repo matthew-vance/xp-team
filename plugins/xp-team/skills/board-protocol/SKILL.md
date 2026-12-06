@@ -36,7 +36,7 @@ Main only changes when the human runs `scripts/merge-pr <branch>`. That merge is
 | `qa/<story id>` | in breakdown and acceptance tests | Gate 2 |
 | `task/<task id>` | in progress or in review | Gate 3 |
 
-A gate is waiting on the human when its PR record says `Status: waiting for human`. Read state with git, not memory: `git branch --list 'card/*' 'qa/*' 'task/*' --no-merged main`, `git log --merges --oneline main`, and `git show <branch>:<path>`.
+A gate is waiting on the human when its branch is not merged into main and its PR record says `Status: waiting for human`. Records on main keep that status after the merge, so a record on main alone means nothing is waiting: the merge is the approval. Read state with git, not memory: `git branch --list 'card/*' 'qa/*' 'task/*' --no-merged main`, `git log --merges --oneline main`, and `git show <branch>:<path>`.
 
 ## Working on a branch
 
