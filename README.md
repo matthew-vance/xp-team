@@ -60,6 +60,43 @@ Main always shows the last approved state. Open `card/*`, `qa/*` and `task/*` br
   - `scripts/ci`: the checks a PR must pass, including "only `qa/*` branches change acceptance tests".
   - `scripts/merge-pr`: a human-only merge that needs a TTY, refuses the bot identity, and runs main's copy of `scripts/ci`.
 
+## Roadmap
+
+**Done:** the first slice (the four roles above, sixteen practice skills, the human commands and the guard), piloted through Gates 1 to 3 on a sample service.
+
+**More roles.** They join later, in an order not yet set. Until each one joins, someone stands in for it.
+
+| Role | Kind | Owns | Stand-in today |
+|---|---|---|---|
+| Product Manager | management | vision, roadmap, epics, success metrics | the Tech Lead checks intake outlines |
+| Delivery Lead | management | board flow, RAID log, the human digest, retro proposals | the dispatcher runs the flow; `/xp-team:digest` is a plain board query |
+| SecOps Engineer | IC, findings block release | threat models, security criteria, security CI config | the Tech Lead fills interim security notes at refinement |
+| SRE | IC, a budget breach halts features | SLOs, alert and dashboard IaC, runbooks, postmortems | the Tech Lead fills interim reliability notes at refinement |
+| DevOps Engineer | IC | pipelines, IaC, flag definitions and tooling | the repo's `scripts/ci` and flag file, set up by hand |
+| Front-end Engineer | IC | client code, unit and component tests, client instrumentation | none (back-end only so far) |
+| Data Engineer | IC | data models, schema standards, migration reviews, data quality tests | none |
+| Product Designer | IC | flows, design specs, design system docs | none |
+| Business Analyst | IC | KPI definitions, event specs on cards, analysis | none |
+| Technical Writer | IC | docs, release notes, glossary | the Back-end Engineer writes API docs as part of done |
+
+**More skills, arriving with those roles:**
+
+| Skill | What it holds |
+|---|---|
+| flag-lifecycle | flags with an owner, an expiry and a removal task |
+| threat-model | lightweight threat modelling per epic, with security acceptance criteria |
+| slo-spec | SLIs, SLOs, error budgets and alert rules as IaC |
+| postmortem | a blameless postmortem template and root-cause routine |
+| analytics-events | event specs and KPI definitions attached to stories |
+| docs-update | docs as part of done |
+| retro | retros that turn mistakes into checks |
+
+**Beyond the local pilot:**
+
+- Real GitHub pull requests and reviews, with a bot account for agent commits and branch protection on main.
+- A flag tool in place of the flag file.
+- Gate 4 run as a real release step rather than a checklist.
+
 ## Install
 
 ```
