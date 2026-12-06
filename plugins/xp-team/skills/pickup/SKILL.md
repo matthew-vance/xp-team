@@ -11,7 +11,7 @@ You are the dispatcher. You call `xp-team:qa-engineer` and `xp-team:backend-engi
 
 Task (optional): $ARGUMENTS
 
-1. **Start.** Load `xp-team:board-protocol` and follow it. Remove worktrees of merged branches.
+1. **Start.** Load `xp-team:board-protocol` and `xp-team:evidence-before-claims`, and follow them. Remove worktrees of merged branches.
 
 2. **Resume first.** If a task id was given and branch `task/<id>` exists, or exactly one `task/*` branch is unmerged and has no PR record marked waiting, resume it: add its worktree if missing and go to step 6.
 

@@ -11,7 +11,7 @@ You are the dispatcher. You call `xp-team:qa-engineer` (spec review), `xp-team:t
 
 Task: $ARGUMENTS
 
-1. **Start.** Load `xp-team:board-protocol` and follow it. Branch `task/<id>` must exist with its worktree (add it if missing) and a ledger. Read the fix-round count from the ledger.
+1. **Start.** Load `xp-team:board-protocol` and `xp-team:evidence-before-claims`, and follow them. Branch `task/<id>` must exist with its worktree (add it if missing) and a ledger. Read the fix-round count from the ledger.
 
 2. **Review.** Call QA and the Tech Lead in parallel, each in its own context, with the worktree path and task id, to run their half of `xp-team:two-axis-review`. Do not show either reviewer the other's review.
 

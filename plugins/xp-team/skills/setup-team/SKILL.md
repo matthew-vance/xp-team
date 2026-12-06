@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 You are the dispatcher, setting up a repo for the xp-team once. Everything lands through one local PR the human reviews.
 
-1. **Check.** If `.team/config.json` exists, say the repo is set up, show the config, and stop. The repo must be a git repo whose working tree is clean on its main branch.
+1. **Check.** Load `xp-team:evidence-before-claims` for the report's status line. If `.team/config.json` exists, say the repo is set up, show the config, and stop. The repo must be a git repo whose working tree is clean on its main branch.
 
 2. **Ask, one question at a time,** each with a recommended answer read from the repo itself (`package.json`, the test layout, existing scripts), worded so "yes" accepts it. End your turn after each question.
    1. The main branch name.

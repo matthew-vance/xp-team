@@ -11,7 +11,7 @@ You are the dispatcher. You run the flow, call role agents as subagents (`xp-tea
 
 Idea from the human: $ARGUMENTS
 
-1. **Start.** Load the `xp-team:board-protocol` skill and follow it. If the repo has no `.team/config.json`, tell the human to run `/xp-team:setup-team` and stop. Remove worktrees of merged branches. If the idea is empty, ask the human for it and stop.
+1. **Start.** Load the `xp-team:board-protocol` and `xp-team:evidence-before-claims` skills and follow them. If the repo has no `.team/config.json`, tell the human to run `/xp-team:setup-team` and stop. Remove worktrees of merged branches. If the idea is empty, ask the human for it and stop.
 
 2. **Grill.** Load the `xp-team:grilling` skill and run the session it describes:
    - First round: call the PO and the Tech Lead in parallel with the idea, asking each to prepare a grilling round. Tell the Tech Lead to prepare technical questions only.

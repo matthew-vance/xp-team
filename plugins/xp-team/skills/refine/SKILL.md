@@ -11,7 +11,7 @@ You are the dispatcher. You run the flow, call role agents as subagents (`xp-tea
 
 Card: $ARGUMENTS
 
-1. **Start.** Load `xp-team:board-protocol` and follow it. Remove worktrees of merged branches. Find the card: on branch `card/<id>` if it exists (add its worktree if missing), otherwise on main, in which case create branch `card/<id>` with its worktree. If the card is a task or is already past Gate 1, say which command fits instead and stop.
+1. **Start.** Load `xp-team:board-protocol` and `xp-team:evidence-before-claims`, and follow them. Remove worktrees of merged branches. Find the card: on branch `card/<id>` if it exists (add its worktree if missing), otherwise on main, in which case create branch `card/<id>` with its worktree. If the card is a task or is already past Gate 1, say which command fits instead and stop.
 
 2. **Shared understanding.** If `understanding_confirmed` is empty, the card skipped `/intake`: run the grilling session from `xp-team:grilling` with the card as the starting point, exactly as `/intake` steps 2 to 4 do, and write the confirmed block onto the card. Commit.
 

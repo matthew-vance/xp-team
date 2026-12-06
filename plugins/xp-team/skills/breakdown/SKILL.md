@@ -11,7 +11,7 @@ You are the dispatcher. You call `xp-team:tech-lead`, `xp-team:backend-engineer`
 
 Story: $ARGUMENTS
 
-1. **Start.** Load `xp-team:board-protocol` and follow it. Remove worktrees of merged branches. The story must be on main with `column: approved` (Gate 1 merged); otherwise say what is missing and stop. If branch `qa/<id>` exists, resume it: read its cards and record, and continue from the first step not yet committed. Otherwise create branch `qa/<id>` with its worktree.
+1. **Start.** Load `xp-team:board-protocol` and `xp-team:evidence-before-claims`, and follow them. Remove worktrees of merged branches. The story must be on main with `column: approved` (Gate 1 merged); otherwise say what is missing and stop. If branch `qa/<id>` exists, resume it: read its cards and record, and continue from the first step not yet committed. Otherwise create branch `qa/<id>` with its worktree.
 
 2. **Break down.** Call the Tech Lead to break the story into task cards in the worktree with `xp-team:task-breakdown`, and to add the story's flag, off, to the flag file. Commit.
 
