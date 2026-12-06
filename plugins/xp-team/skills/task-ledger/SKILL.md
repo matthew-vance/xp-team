@@ -10,7 +10,7 @@ The ledger at `.team/ledger/<task id>.md` is the task's memory. Anything you wou
 
 ## Starting
 
-Create it from `${CLAUDE_PLUGIN_ROOT}/templates/ledger.md`. Write the plan: one line per step, in the order you will do them, each small enough to finish and commit on its own. Set `ledger:` on the task card. Commit both.
+Create it from `${CLAUDE_PLUGIN_ROOT}/templates/ledger.md`. Write the plan: one line per step, in the order you will do them, each small enough to finish and commit on its own. Set `ledger:` on the task card. Commit both before any code: a ledger written at the end can't bring back lost context, and reviewers check the order.
 
 ## While working
 

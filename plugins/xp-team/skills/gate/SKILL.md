@@ -15,7 +15,7 @@ Load `xp-team:board-protocol`. Find the gate's branch and PR record (Gate 1 `car
 
 **Gate 2, expectation check (tasks):** each task half a day to a day; ports and adapters listed; flag named and defined off; scope boundaries clear; acceptance tests say what the scenarios mean, each shown red with `PENDING` removed; `PENDING` in every task folder; CI green; PO's check of the tests recorded; no port overlap with in-progress tasks.
 
-**Gate 3, code review (task):** behaviour matches the task; acceptance tests unchanged except the deleted `PENDING`; unit tests meaningful, not just green; hexagonal boundaries kept; spec and standards reviews both approve; rulings reasonable; ledger complete; API docs updated; CI green; flag still off.
+**Gate 3, code review (task):** behaviour matches the task; acceptance tests unchanged except the deleted `PENDING`; unit tests meaningful, not just green; hexagonal boundaries kept; spec and standards reviews both approve; rulings reasonable; ledger kept as the work went (first commit before the code, each step naming its commit) and complete; API docs updated; CI green; flag still off.
 
 **Gate 4, release:** stays a checklist in this slice. Monitoring healthy; who gets it first; rollback plan (turn the flag off). The human turns the flag on themselves.
 

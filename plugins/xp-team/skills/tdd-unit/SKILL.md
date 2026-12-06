@@ -10,7 +10,7 @@ Your unit tests are the programmer's half of the double check; QA's acceptance t
 
 Work in **tracer bullets**: one behaviour at a time, red, green, refactor.
 
-1. **Red.** Write one failing unit test for the next small behaviour, through a port or a pure function, beside the code it tests (`<name>.test.ts`). Run it and watch it fail for the reason you expect.
+1. **Red.** Write one failing unit test for the next small behaviour, through a port or a pure function, beside the code it tests (`<name>.test.ts`). Run it and watch it fail for the reason you expect, and put the command and its failure line in the ledger's log: commits alone can't show the test came first.
 2. **Green.** Write the least code that passes it. Run the unit tests.
 3. **Refactor.** Clean up with the tests green. Run them again.
 4. **Commit** when a behaviour is green, and tick the step in the ledger.

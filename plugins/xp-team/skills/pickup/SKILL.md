@@ -23,6 +23,6 @@ Task (optional): $ARGUMENTS
 
 6. **Implement.** Call the Back-end Engineer with the worktree path, task id and card. Tell it to start or resume from the ledger and to work until `scripts/ci` is green. If it returns partial (turn cap) or with YELLOW, call it again once to resume from the ledger. If it returns RED, or partial a second time, stop and put the blocker to the human with the ledger path.
 
-7. **Verify.** Run `cd <worktree> && scripts/ci` yourself and check the acceptance diff is only the deleted `PENDING`: `git diff --name-status main...HEAD -- acceptance/`.
+7. **Verify.** Run `cd <worktree> && scripts/ci` yourself and check the acceptance diff is only the deleted `PENDING`: `git diff --name-status main...HEAD -- acceptance/`. Check the ledger was kept as the work went: its first commit comes before the first code commit (`git log --reverse --format='%h %s' main..HEAD`), and every ticked step names its commit. If not, say so in the report and end YELLOW.
 
 8. **Report.** Tell the human the task is implemented and `/xp-team:review <id>` is next, with the commits and CI result. End with the evidence status line.
