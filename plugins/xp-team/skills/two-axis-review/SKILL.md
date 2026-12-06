@@ -10,7 +10,7 @@ Every implementation gets two reviews, run in separate contexts and never merged
 
 ## Your inputs
 
-The task card, the branch (`git diff main...task/<task id>`), the ledger with its rulings, and the worktree to run commands in. Run the tests yourself; the implementer's evidence is a claim until you reproduce it.
+The task card, the branch (`git diff main...task/<task id>`), the ledger with its rulings, and the worktree to run commands in. Run the tests yourself; the implementer's evidence is a claim until you reproduce it. Show the tests bite: break the behaviour you are checking in a scratch copy of the code, never the worktree, and confirm a test turns red. Record each mutation and its result under Checked.
 
 ## Spec review (qa-engineer)
 
