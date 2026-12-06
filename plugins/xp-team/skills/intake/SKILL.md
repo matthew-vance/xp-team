@@ -11,7 +11,7 @@ You are the dispatcher. You run the flow, call role agents as subagents (`xp-tea
 
 Idea from the human: $ARGUMENTS
 
-1. **Start.** Load the `xp-team:board-protocol` and `xp-team:evidence-before-claims` skills and follow them. If the repo has no `.team/config.json`, tell the human to run `/xp-team:setup-team` and stop. Remove worktrees of merged branches. If the idea is empty, ask the human for it and stop.
+1. **Start.** Load the `xp-team:board-protocol` and `xp-team:evidence-before-claims` skills and follow them. If the repo has no `.team/config.json`, tell the human to run `/xp-team:setup-team` and stop. Start as the board protocol says. If the idea is empty, ask the human for it and stop.
 
 2. **Grill.** Load the `xp-team:grilling` skill and run the session it describes:
    - First round: call the PO and the Tech Lead in parallel with the idea, asking each to prepare a grilling round. Tell the Tech Lead to prepare technical questions only.
@@ -22,6 +22,6 @@ Idea from the human: $ARGUMENTS
 
 4. **Cross-check.** Call the Tech Lead to cross-check the confirmed outline (standing in for the Product Manager): scope, persona, outcome and feasibility. If it disagrees on anything, put that to the human as one more grilling round, then go back to step 3.
 
-5. **Write the card.** Pick the next card id. Create the worktree for branch `card/<id>`. Write `.team/board/<id>.md` from the card template with the confirmed block, `level`, `persona`, `column: new`, `understanding_confirmed: "<human's name> <today>"` and the Tech Lead's check under Findings. Add the PR record (`Gate: 1`, `Status: draft`). Commit.
+5. **Write the card.** Open card to get its id. Create the worktree for branch `card/<id>`. Write `.team/board/<id>.md` in it from the card template with the confirmed block, `level`, `persona`, `column: new`, `understanding_confirmed: "<human's name> <today>"` and the Tech Lead's check under Findings. Add the PR record (`Gate: 1`, `Status: draft`). Commit, then write card.
 
 6. **Report.** Tell the human the card id and branch, and that `/xp-team:refine <id>` is next. End with the evidence status line.

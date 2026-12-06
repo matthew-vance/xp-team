@@ -20,4 +20,4 @@ A task is one mergeable PR: half a day to one day of one agent's work, merged be
 
 ## Output
 
-One card per task under `.team/board/`, from the card template, with `level: task`, `parent: <story id>`, `column: ready`, `role`, `flag`, `ports`, `blocked_by`, `size` and its scenarios. Then a short summary for the checker: the tasks in order, one line each, with the reason for each cut.
+One card per task at `.team/board/new-<slug>.md` in the worktree, from the card template, with `id: new-<slug>` (the dispatcher gives it its real id and fixes the references), `level: task`, `parent: <story id>`, `column: ready`, `role`, `flag`, `ports`, `blocked_by`, `size` and its scenarios. Then a short summary for the checker: the tasks in order, one line each, with the reason for each cut.

@@ -37,9 +37,9 @@ Only you can start these commands; the model cannot invoke them. Practice skills
 
 ## The board
 
-Everything lives in the repo, so any later session can pick up where the last one stopped:
+Everything lives in the repo or, for cards, the tracker you choose, so any later session can pick up where the last one stopped:
 
-- Cards: `.team/board/<id>.md`
+- Cards: `.team/board/<id>.md` by default, or GitHub issues with `"board": { "adapter": "github-issues" }` in the config; any tracker an agent can reach can get its own adapter ([ADR 0011](docs/adr/0011-put-the-board-behind-a-port.md))
 - PR records: `.team/prs/<branch>.md`
 - Task ledgers: `.team/ledger/<task id>.md`
 - Personas: `docs/product/personas.md`

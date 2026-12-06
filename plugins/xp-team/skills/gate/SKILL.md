@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Read only: change no file, commit nothing, call no agent. Gate and card: $ARGUMENTS
 
-Load `xp-team:board-protocol`. Find the gate's branch and PR record (Gate 1 `card/<id>`, Gate 2 `qa/<story id>`, Gate 3 `task/<id>`) and read the card, record and diff from that branch with `git show` and `git diff main...<branch>`. Check each item yourself and mark it ✓ with its evidence (a file and line, a command and its output) or ✗ with what is missing. Run `scripts/ci` in the branch's worktree for Gates 2 and 3.
+Load `xp-team:board-protocol` and its adapter. Find the gate's branch and PR record (Gate 1 `card/<id>`, Gate 2 `qa/<story id>`, Gate 3 `task/<id>`) and read the record and diff from that branch with `git show` and `git diff main...<branch>`. Read the card from the branch with the markdown board; with an external board, check the gate against the record's Card snapshot and say if read card now differs from it. Check each item yourself and mark it ✓ with its evidence (a file and line, a command and its output) or ✗ with what is missing. Run `scripts/ci` in the branch's worktree for Gates 2 and 3.
 
 **Gate 1, definition review (story):** right problem, and a persona defined in `docs/product/personas.md`; Shared understanding confirmed by the human; scenarios complete in Given-When-Then, with security, reliability and flag-off cases, or the human's recorded decision for a missing security or reliability case (✓ with that decision as evidence); interim security and reliability notes; size credible and agreed; open questions due by Gate 1 answered; every finding checked by a second role.
 

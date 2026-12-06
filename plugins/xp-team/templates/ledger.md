@@ -2,7 +2,7 @@
 
 - Branch: task/<task id>
 - Worktree: .claude/worktrees/task-<task id>
-- Card: .team/board/<task id>.md
+- Card: <task id>
 - Fix rounds: 0 of 5
 
 ## Plan

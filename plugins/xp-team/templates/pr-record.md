@@ -2,7 +2,7 @@
 
 - Branch: <qa/... or task/... or card/...>
 - Gate: <1, 2 or 3>
-- Card: .team/board/<card>.md
+- Card: <card id>
 - Status: <draft | waiting for human>
 - Waiting since: <YYYY-MM-DD HH:MM, when Status became waiting>
 - Approve with: scripts/merge-pr <branch>
@@ -22,3 +22,7 @@ Verdict: <approve | changes needed>
 ## Fix rounds
 
 0 of 5
+
+## Card snapshot
+
+<External boards only, Gates 1 and 2: each card the gate approves, as handed over. With the markdown board, delete this section.>

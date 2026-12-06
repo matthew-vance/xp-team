@@ -1,5 +1,6 @@
 {
   "main_branch": "main",
+  "board": { "adapter": "markdown" },
   "acceptance_tests": "acceptance/",
   "flags": {
     "files": ["flags/flags.json"],

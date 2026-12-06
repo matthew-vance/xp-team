@@ -125,18 +125,20 @@ The first two moments are the same session: an agent-aided intake already produc
 
 Every handoff is a change on a card plus an artifact the next role can check. No role passes work by talking to another role directly; the dispatcher reads the card and calls the next one.
 
-The board is Markdown cards in the target repo ([ADR 0001](adr/0001-keep-the-board-in-the-repo.md)):
+The board is a port: cards live wherever the configured adapter keeps them, Markdown files in the repo by default or a tracker such as GitHub Issues ([ADR 0001](adr/0001-keep-the-board-in-the-repo.md), [ADR 0011](adr/0011-put-the-board-behind-a-port.md)). Everything else lives in the target repo:
 
 | Thing | Path |
 | --- | --- |
 | Config | `.team/config.json` ([ADR 0003](adr/0003-use-json-for-team-config.md)) |
-| Cards | `.team/board/<id>.md` |
+| Cards | `.team/board/<id>.md` with the `markdown` adapter, issues with `github-issues`; always a working copy at `.team/board/<id>.md` in the branch's worktree |
 | PR records | `.team/prs/<branch>.md` |
 | Task ledgers | `.team/ledger/<task id>.md` |
 | Personas and product rules | `docs/product/` |
 | Flags | the files the config names, every new flag off ([ADR 0004](adr/0004-keep-flags-in-a-repo-file.md)) |
 
-**Main shows approved state; branches show work in flight.** A card's `column` on main is its last approved state: `new`, `approved` (Gate 1), `ready` (Gate 2), `deployed-off` (Gate 3) or `released`. An open `card/<id>` branch means the card is in intake or refinement, `qa/<story id>` means breakdown and acceptance tests, and `task/<task id>` means implementation or review. A gate waits on the human when its PR record says `Status: waiting for human`.
+**Main shows approved state; branches show work in flight.** A card's `column` on main is its last approved state: `new`, `approved` (Gate 1), `ready` (Gate 2), `deployed-off` (Gate 3) or `released`. An open `card/<id>` branch means the card is in intake or refinement, `qa/<story id>` means breakdown and acceptance tests, and `task/<task id>` means implementation or review. A gate waits on the human when its PR record says `Status: waiting for human`. With an external tracker, agents move a card to an approved column only after its gate's merge is on main, and the PR record keeps a snapshot of what was approved.
+
+**The board port** has seven operations: open, read, write and list cards, record a finding, promote a card after its merge, and snapshot a card for a PR record. Commands use only these; each adapter is one skill, `board-<adapter>`, chosen by `board.adapter` in the config. Adding Linear or Jira is a new adapter skill.
 
 **Each card carries a fixed set of fields** in front matter, so agents can parse it:
 
@@ -235,6 +237,8 @@ xp-team/
 │   │   └── ...                   # the other 10 roles, added later
 │   ├── skills/
 │   │   ├── board-protocol/SKILL.md
+│   │   ├── board-markdown/SKILL.md   # board adapters, one per tracker
+│   │   ├── board-github-issues/SKILL.md
 │   │   ├── cross-check/SKILL.md
 │   │   ├── ...                   # practice skills (model-invoked)
 │   │   ├── setup-team/SKILL.md   # commands: disable-model-invocation
@@ -267,7 +271,7 @@ All seven choices that shaped the build were settled on 2026-12-05. D1 and D2 we
 
 | # | Decision | Outcome | Why |
 | --- | --- | --- | --- |
-| D1 | Where the board lives | Markdown cards in the repo, under `.team/board/` ([ADR 0001](adr/0001-keep-the-board-in-the-repo.md)); originally GitHub Issues with labels and a Project view | One system of record, versioned and reviewed with the code, that works with no hosting |
+| D1 | Where the board lives | Behind a port: Markdown cards under `.team/board/` by default, or a tracker through an adapter ([ADR 0001](adr/0001-keep-the-board-in-the-repo.md), [ADR 0011](adr/0011-put-the-board-behind-a-port.md)); originally GitHub Issues with labels and a Project view | One system of record, versioned and reviewed with the code, that works with no hosting |
 | D2 | Which identity agents act as | A separate bot identity: the git identity `xp-team-bot` for the local pilot, a GitHub App later ([ADR 0002](adr/0002-run-the-first-pilot-locally.md)) | Makes every gate approval provably human |
 | D3 | First engineer in the slice | Back-end | Acceptance tests at API ports need no UI tooling; exercises hexagonal and schema rules |
 | D4 | Model tiers | Strong tier for management roles, QA and SecOps; standard tier for implementers | Checkers and deciders gain most from the stronger model; bounded work is cheaper |
