@@ -267,7 +267,7 @@ All seven choices that shaped the build were settled on 2026-12-05. D1 and D2 we
 
 | # | Decision | Outcome | Why |
 | --- | --- | --- | --- |
-| D1 | Where the board lives | Markdown cards in the repo, under `.team/board/` ([ADR 0001](adr/0001-keep-the-board-in-the-repo.md)); originally GitHub Issues with labels and a Project view | One system of record that works offline, and GitHub Apps can't reach user-owned Projects |
+| D1 | Where the board lives | Markdown cards in the repo, under `.team/board/` ([ADR 0001](adr/0001-keep-the-board-in-the-repo.md)); originally GitHub Issues with labels and a Project view | One system of record, versioned and reviewed with the code, that works with no hosting |
 | D2 | Which identity agents act as | A separate bot identity: the git identity `xp-team-bot` for the local pilot, a GitHub App later ([ADR 0002](adr/0002-run-the-first-pilot-locally.md)) | Makes every gate approval provably human |
 | D3 | First engineer in the slice | Back-end | Acceptance tests at API ports need no UI tooling; exercises hexagonal and schema rules |
 | D4 | Model tiers | Strong tier for management roles, QA and SecOps; standard tier for implementers | Checkers and deciders gain most from the stronger model; bounded work is cheaper |
