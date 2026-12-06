@@ -20,7 +20,7 @@ Read only: change no file and run no other command. Load `xp-team:board-protocol
 | A story `approved` with no task cards | `/xp-team:breakdown <story id>` |
 | A task `ready` and fewer than 2 open `task/*` branches | `/xp-team:pickup` |
 | A card `new` | `/xp-team:refine <id>` |
-| A task `deployed-off` | Gate 4: the human turns its flag on when ready |
+| A task `deployed-off` | `/xp-team:release <id>` when the human wants it live (Gate 4) |
 | Nothing in flight | `/xp-team:intake <idea>` |
 
 Give the top recommendation with one line of why, then any others in a short list. `/xp-team:digest` gives the fuller picture.

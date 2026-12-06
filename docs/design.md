@@ -4,7 +4,7 @@ Approved by Matthew Vance on 2026-12-05. This copy matches the plugin as built: 
 
 ## Summary
 
-The team ships as one Claude Code plugin: 14 small role agents (one per role), about 20 shared practice skills, nine commands that only a human can start, and a handful of hooks. Any rule that must hold, whatever a prompt says, is enforced outside the prompts: by plugin hooks, by the target repo's CI script, and by a merge that only a human can run. The main session acts as dispatcher. It runs the commands, calls role agents as subagents, and keeps all state on the board and in a per-task ledger file, never in memory.
+The team ships as one Claude Code plugin: 14 small role agents (one per role), about 20 shared practice skills, ten commands that only a human can start, and a handful of hooks. Any rule that must hold, whatever a prompt says, is enforced outside the prompts: by plugin hooks, by the target repo's CI script, and by a merge that only a human can run. The main session acts as dispatcher. It runs the commands, calls role agents as subagents, and keeps all state on the board and in a per-task ledger file, never in memory.
 
 The first slice is the Product Owner, Tech Lead, QA Engineer and Back-end Engineer. Together they cover one task end to end, from intake to a merged change behind an off flag. They also exercise the riskiest rule in the design: QA owns the acceptance tests and the implementer cannot edit them.
 
@@ -79,7 +79,7 @@ Skill wording stays plain and specific. Each skill is tested with and without it
 
 ## Human commands
 
-Nine commands start every flow, and only a human can start them. Each is a skill with `disable-model-invocation: true`, so no agent can call one, and no command calls another. A command gathers evidence and runs role agents; it never records a human approval itself.
+Ten commands start every flow, and only a human can start them. Each is a skill with `disable-model-invocation: true`, so no agent can call one, and no command calls another. A command gathers evidence and runs role agents; it never records a human approval itself.
 
 | Command | What it does | Roles it calls | First slice |
 | --- | --- | --- | --- |
@@ -90,6 +90,7 @@ Nine commands start every flow, and only a human can start them. Each is a skill
 | /gate | Shows the checklist for Gate 1, 2, 3 or 4 with the evidence filled in, then names the exact `scripts/merge-pr` command that approves it | None (reads only) | Gates 1 to 3 |
 | /pickup | Picks the next ready task in pull order, has QA delete its `PENDING` mark, and starts the implementer in a fresh worktree | QA, implementer | Yes |
 | /review | Runs the spec and standards reviews in parallel fresh contexts, records both, and drives the capped fix loop to Gate 3 | QA, TL, implementer | Yes |
+| /release | Prepares a `release/<flag>` branch for Gate 4: every card with the flag set to `released`, and the PR record with the rollback. The human commits the flag-on change and merges it ([ADR 0012](adr/0012-prepare-releases-with-a-command.md)) | None | Yes |
 | /digest | Lists what waits on the human, stalled cards and time spent at each gate | Delivery Lead | Simple version |
 | /team | A router: reads the board and says which command to run next | None | Yes |
 | /retro | Turns the period's mistakes into proposed checks and standards for the human to accept | Delivery Lead | Later |
@@ -164,7 +165,7 @@ The board is a port: cards live wherever the configured adapter keeps them, Mark
 | 7. Pickup | Dispatcher, then QA | QA deletes the `PENDING` mark on the implementer's branch, so the tests now gate | Implementer | n/a |
 | 8. Implementation | Engineer | Code and unit tests, ledger, rulings log | Review | Spec review by QA, standards review by Tech Lead, up to 5 fix rounds |
 | 9. Gate 3 | Human | `scripts/merge-pr task/<id>`: merged and deployed with the flag off | Deployed | n/a |
-| 10. Gate 4 | Human | Flag turned on | Released | PO and BA review the outcome later |
+| 10. Gate 4 | Human | /release prepares `release/<flag>`; the human commits the flag-on change and runs `scripts/merge-pr release/<flag>` | Released | PO and BA review the outcome later |
 
 Pending tests live in the repo but the test runner skips them, so main stays green under trunk-based development. They start gating only on the branch that implements them. A defect fix that only changes already-broken behaviour may ship with no flag, under the repo's product rules ([ADR 0008](adr/0008-let-qualifying-defect-fixes-skip-the-flag.md)); its Gate 3 merge releases it.
 
@@ -217,7 +218,7 @@ Back-end is the first engineer (decided 2026-12-05). Its acceptance tests sit at
 | DevOps | The sample service's `scripts/ci`, `scripts/merge-pr` and flag file are set up by hand |
 | Technical Writer, BA, Designer, Data | Out of scope; the Back-end agent writes API docs as part of done |
 
-Gate 4 stays a checklist in the slice. The human turns the flag on themselves.
+At Gate 4, /release prepares the branch and record, and the human commits the flag-on change and merges it. No agent can write that change.
 
 ## Repo and plugin layout
 

@@ -24,7 +24,7 @@ Each role is a subagent with its own practice skills preloaded (grilling, cross-
 | Task cards, plus QA's acceptance tests, written first and pending | `/xp-team:breakdown <story id>` | **Gate 2**: you approve the tests |
 | The next ready task, implemented test-first in its own worktree | `/xp-team:pickup [task id]` | task branch |
 | Spec review (QA) and standards review (Tech Lead), with a capped fix loop | `/xp-team:review <task id>` | **Gate 3**: you approve the code, which deploys with its flag off |
-| You turn the flag on | | **Gate 4**: release |
+| A release branch for the flag; you commit the flag-on change and merge it | `/xp-team:release <id>` | **Gate 4**: release |
 
 Supporting commands:
 
