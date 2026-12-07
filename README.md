@@ -111,7 +111,7 @@ Or try it from a checkout:
 claude --plugin-dir path/to/xp-team/plugins/xp-team
 ```
 
-Then, in the repo the team will work on, run `/xp-team:setup-team`. Start a new session after a plugin update: a running session keeps the skills it started with.
+Then, in the repo the team will work on, run `/xp-team:setup-team`. Start a new session after a plugin update: a running session keeps the skills it started with. Your own plugins and CLAUDE.md files load into the team's sessions too, so they shape what the agents write; start Claude without them if you want the team's output on its own terms.
 
 ## Development
 
