@@ -1,6 +1,6 @@
 # <PR title>
 
-- Branch: <qa/... or task/... or card/...>
+- Branch: <card/..., qa/..., task/..., release/... or rollback/...>
 - Gate: <1, 2 or 3>
 - Card: <card id>
 - Status: <draft | waiting for human>

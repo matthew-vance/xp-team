@@ -90,7 +90,7 @@ Ten commands start every flow, and only a human can start them. Each is a skill 
 | /gate | Shows the checklist for Gate 1, 2, 3 or 4 with the evidence filled in, then names the exact `scripts/merge-pr` command that approves it | None (reads only) | Gates 1 to 3 |
 | /pickup | Picks the next ready task in pull order, has QA delete its `PENDING` mark, and starts the implementer in a fresh worktree | QA, implementer | Yes |
 | /review | Runs the spec and standards reviews in parallel fresh contexts, records both, and drives the capped fix loop to Gate 3 | QA, TL, implementer | Yes |
-| /release | Prepares a `release/<flag>` branch for Gate 4: every card with the flag set to `released`, and the PR record with the rollback. The human commits the flag-on change and merges it ([ADR 0012](adr/0012-prepare-releases-with-a-command.md)) | None | Yes |
+| /release | Prepares a `release/<flag>` branch for Gate 4: every card with the flag set to `released`, and the PR record with the rollback. The human commits the flag-on change and merges it. With `--off` it prepares `rollback/<flag>` the same way, moving the cards back to `deployed-off`; it takes a flag name or a story or task id ([ADR 0012](adr/0012-prepare-releases-with-a-command.md)) | None | Yes |
 | /digest | Lists what waits on the human, stalled cards and time spent at each gate | Delivery Lead | Simple version |
 | /team | A router: reads the board and says which command to run next | None | Yes |
 | /retro | Turns the period's mistakes into proposed checks and standards for the human to accept | Delivery Lead | Later |

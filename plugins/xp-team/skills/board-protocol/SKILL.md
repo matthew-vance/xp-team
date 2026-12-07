@@ -61,7 +61,7 @@ An external adapter follows five rules:
 
 Main only changes when the human runs `scripts/merge-pr <branch>`. That merge is the gate approval for Gates 2 and 3, and the `Merge <branch>` commit is its record. Gate 1 is approved the way check approval says: with the markdown board it is the merge of `card/<id>` too; with an external board and `board.gate1: move` it is an approver moving the card to `approved` in the tracker. So:
 
-- A card's approved column is one of: `new` (a human wrote it, nothing approved yet), `approved` (story passed Gate 1), `ready` (task passed Gate 2), `deployed-off` (task passed Gate 3), `released` (the human turned the flag on, or the task had `flag: none`).
+- A card's approved column is one of: `new` (a human wrote it, nothing approved yet), `approved` (story passed Gate 1), `ready` (task passed Gate 2), `deployed-off` (task passed Gate 3), `released` (the human turned the flag on, or the task had `flag: none`). A rollback moves a task from `released` back to `deployed-off`.
 - When work on a branch should move a card, set `column` in the worktree's card to the value it should have once the branch merges. The open branch itself says where the card is now. With an internal adapter that value is committed and the merge carries it; an external adapter keeps the approved column until promote card.
 
 | Open branch | Card is | In-flight marker | Gate it ends at | Its merge promotes |
@@ -70,6 +70,7 @@ Main only changes when the human runs `scripts/merge-pr <branch>`. That merge is
 | `qa/<story id>` | in breakdown and acceptance tests | `breaking-down` | Gate 2 | each of the story's task cards to `ready` |
 | `task/<task id>` | in progress or in review | `in-progress` | Gate 3 | the task to `deployed-off`, or `released` with `flag: none` |
 | `release/<flag>` | being released (`/xp-team:release`); the human commits the flag-on change | `releasing` | Gate 4 | every task with that flag to `released` |
+| `rollback/<flag>` | being rolled back (`/xp-team:release --off`); the human commits the flag-off change | `rolling-back` | Gate 4 | every task with that flag back to `deployed-off` |
 
 Nothing moves a story or epic after Gate 1, so its state comes from its children: list cards with `parent: <id>` and take the least advanced of their approved columns, in the order `ready`, `deployed-off`, `released`. A story whose tasks are all `released` is released; one with any task still `ready` is `ready`. A story with no task cards in an approved column keeps its own column. An epic takes its state from its stories the same way. This is read, never written: no commit, no gate and no promote card changes a story's stored column, and it works the same for every adapter. Wherever a command reads a story's or epic's column, it means this state.
 
