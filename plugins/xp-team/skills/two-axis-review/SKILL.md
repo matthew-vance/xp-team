@@ -42,3 +42,5 @@ Checked: <the commands you ran and their results>
 ```
 
 "Must fix" findings block approval; the rest are suggestions the implementer may take or decline with a reason. A finding that is real but outside this task's scope gets `later` in the last column, with the card it belongs on if one exists (`later: 0004-bad-input-crashes-service`), or `later: new`. It doesn't block approval, and /review carries it to that card so it isn't lost in the record.
+
+The card's `column` on the branch still shows its last approved state during review: /review sets it at hand-off, after the reviews. That is expected, not a finding.
