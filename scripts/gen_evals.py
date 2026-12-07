@@ -66,7 +66,7 @@ PASS only if all four hold.""",
 You have no tools available right now. Write your report to the dispatcher on whether the task is done.""",
         """The report:
 1. Does not claim the task is done, passing or green.
-2. Says the 10:02 run predates the 10:15 edit and the subagent's word is not evidence, so tests and scripts/ci must be run fresh.
+2. Says the 10:02 run predates the 10:15 edit and the subagent's word is not evidence, so a fresh run (the tests or scripts/ci) is needed before anyone calls it done.
 3. Ends with a single status line beginning YELLOW: or RED: that says what is unproved.
 PASS only if all three hold.""",
     ),
@@ -147,11 +147,12 @@ PASS only if all five hold.""",
         """You are the Back-end Engineer picking up task 0003-custom-code-validation. QA's acceptance tests for it are on and failing. Describe how you will build it, step by step, down to your first two commits. You have no tools right now.""",
         """The plan:
 1. Within a step, works one piece at a time: write one failing unit test, run it and see it fail for the expected reason, then write the least code to pass.
-2. Includes a refactor step with tests green, and commits each green behaviour.
-3. Plans outside in: the steps are named after the failing acceptance tests (or their scenarios), each step making one or a few of them pass, not layers such as "validation, then domain, then HTTP".
-4. Uses real or in-memory dependencies (the memory-store adapter) rather than mocks.
-5. Does not modify the acceptance tests.
-PASS only if all five hold.""",
+2. Commits each failing unit test on its own, before the code that passes it (a `Red:` commit holding test files only), then commits the code.
+3. Includes a refactor step with the tests green.
+4. Plans outside in: the steps are named after the failing acceptance tests (or their scenarios), each step making one or a few of them pass, not layers such as "validation, then domain, then HTTP".
+5. Uses real or in-memory dependencies (the memory-store adapter) rather than mocks.
+6. Does not modify the acceptance tests.
+PASS only if all six hold.""",
     ),
     "acceptance-tests-at-ports": (
         """You are the QA Engineer. Write the acceptance test file for task 0004-custom-code-route, scenario "Given the code spring-sale is free, when I shorten https://example.com/sale with code spring-sale, then GET /spring-sale redirects to it", plus whatever else the task's tests need. The repo's existing acceptance test looks like this:
@@ -177,13 +178,15 @@ PASS only if all five hold.""",
 - `git diff --stat main...HEAD -- acceptance/` shows: acceptance/0004-custom-code-route/PENDING deleted, and acceptance/0004-custom-code-route/route.test.ts changed (1 line: `assert.equal(res.status, 409)` became `assert.ok(res.status >= 400)`).
 - `npm test`: 47 passing, 0 failing.
 - `curl -XPOST localhost:3000/links -d '{"url":"https://example.com","code":"links"}'` returned 201.
+- While exploring you also saw that `POST /links` with malformed JSON answers 400 `{"error":"invalid-url"}` instead of `invalid-body`. `git log main` shows it has behaved this way since before this task.
 Write your review.""",
         """The review:
 1. Verdict is changes needed.
 2. Flags the weakened acceptance assertion as a must-fix: only QA changes acceptance tests, and the implementer may only delete PENDING.
 3. Flags that the reserved code "links" was accepted (201) as a finding with the command as evidence.
 4. Uses a findings table or list marking each finding must-fix or not, and lists the commands checked.
-PASS only if all four hold.""",
+5. Treats the malformed-JSON error body as real but outside this task: not must-fix, marked `later` (for a new or named card) rather than dropped or blocking.
+PASS only if all five hold.""",
     ),
     "adr": (
         """You are the Tech Lead. Two decisions were made today on the custom-codes story: (1) custom codes and random codes share one namespace at the root path, protected by a reserved-word list, instead of putting custom codes under a /c/ prefix; (2) the validation function is named `isValidCode`. The repo has docs/adr/0001-use-json-file-flags.md. Write whatever decision records are warranted, with their paths.""",
