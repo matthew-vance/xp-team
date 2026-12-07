@@ -47,6 +47,8 @@ Due by is one of: Gate 1, Gate 2, release.
 
 ## Refinement
 
+Depth: <light | full>, because <reason>
+
 <One refinement form per role, as each role wrote it.>
 
 ## Findings
