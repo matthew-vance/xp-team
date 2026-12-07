@@ -62,6 +62,20 @@ def mentions(command: str, rel_path: str) -> bool:
     return re.search(r"(?<![\w-])" + re.escape(rel_path.rstrip("/")) + r"(?![\w-])", command) is not None
 
 
+ABS_PATH = re.compile(r"""(?<![\w./~-])~?/[^\s;&|<>'"]*""")
+
+
+def outside_paths_removed(command: str, roots: list[Path]) -> str:
+    """The command without absolute paths outside the repos, such as a scratch copy under /tmp."""
+    resolved = [r.resolve() for r in roots]
+
+    def keep(match: re.Match) -> str:
+        path = Path(match.group(0)).expanduser().resolve()
+        return match.group(0) if any(path.is_relative_to(r) for r in resolved) else ""
+
+    return ABS_PATH.sub(keep, command)
+
+
 def flag_on_count(text: str, config: dict) -> int:
     return len(re.findall(config["flags"]["on_pattern"], text))
 
@@ -115,13 +129,18 @@ def pushes_to_main(command: str, on_main: bool, main: str) -> bool:
 
 
 def check_bash(agent: str | None, command: str, roots: list[Path], config: dict) -> str | None:
-    writes = SHELL_WRITE.search(command) is not None
+    # Each segment that writes, minus paths outside the repos, is what can touch them.
+    writing = [
+        outside_paths_removed(segment, roots)
+        for segment in re.split(r"&&|\|\||;|\|", command)
+        if SHELL_WRITE.search(segment)
+    ]
 
-    if agent != QA and writes and mentions(command, config["acceptance_tests"]):
+    if agent != QA and any(mentions(w, config["acceptance_tests"]) for w in writing):
         return "Only the qa-engineer changes acceptance tests, including the pending mark."
 
     flags = config["flags"]
-    if writes and any(mentions(command, f) for f in flags["files"]):
+    if any(mentions(w, f) for w in writing for f in flags["files"]):
         return "Change flag files with Edit or Write, never the shell, so the flag-on check can see it."
     for human_only in config.get("human_only_commands", []):
         if human_only in command:

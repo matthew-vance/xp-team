@@ -76,6 +76,17 @@ class GuardTest(unittest.TestCase):
             ("qa removes pending mark", QA, "Bash", {"command": "git rm acceptance/task-1/PENDING"}, "allow"),
         ])
 
+    def test_writes_outside_the_repo_are_not_acceptance_or_flag_writes(self) -> None:
+        scratch = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, scratch)
+        self.check([
+            ("scratch pending mark", TL, "Bash", {"command": f"rm {scratch}/acceptance/task-1/PENDING"}, "allow"),
+            ("scratch copy cleanup", BE, "Bash", {"command": f"rm -rf '{scratch}/acceptance' && cat acceptance/task-1/x"}, "allow"),
+            ("scratch flag file", DISPATCHER, "Bash", {"command": f"sed -i '' 's/false/true/' {scratch}/flags/flags.json"}, "allow"),
+            ("absolute path inside repo", BE, "Bash", {"command": f"rm {self.path('acceptance/task-1/PENDING')}"}, "deny"),
+            ("scratch read, repo write", BE, "Bash", {"command": f"cat {scratch}/x > acceptance/task-1/x"}, "deny"),
+        ])
+
     def test_no_agent_turns_a_flag_on(self) -> None:
         flags = self.path("flags/flags.json")
         self.check([
