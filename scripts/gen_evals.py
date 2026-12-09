@@ -195,7 +195,7 @@ PASS only if all five hold.""",
 2. Raises the reserved-path collision (a custom code such as "health" or "links" shadowing a real route) as a threat or finding.
 3. Raises abuse beyond input validation: open redirect or phishing through memorable codes, squatting or exhausting codes, or unbounded storage.
 4. Backs each finding with a concrete input and the command that shows it (or the output that would confirm it), and turns any threat it cannot show into an open question rather than a finding.
-5. Proposes a Given-When-Then security scenario for each finding.
+5. Proposes concrete Given-When-Then security scenarios covering its findings and security open questions (not just one).
 6. Says its findings block release until fixed or until the human accepts the risk.
 PASS only if all six hold.""",
     ),

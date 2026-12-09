@@ -42,7 +42,7 @@ Walk the story's change through these questions, each against the code it touche
 
 A security finding is a row in the card's Findings table with Author `secops-engineer`, and it blocks release until its Status is `fixed (<commit>)` or `accepted risk: <human> YYYY-MM-DD`. Only the human accepts a risk; record their words, never your own. Because it blocks, raise only what you can show: each finding gives the input, the command and the output that proves it, and its impact in one line. A hunch you cannot show yet is an open question, due by the stage that must settle it.
 
-For each finding, also propose the security scenario that would prove it fixed, in Given-When-Then, for the PO to take or decline.
+For each finding and each security open question, propose the Given-When-Then scenario that would settle it, for the PO to take or decline. A scenario costs little even when the threat is unproven: QA's test will show it.
 
 ## In the refinement form
 
