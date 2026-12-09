@@ -21,9 +21,10 @@ Read the card, its Shared understanding block and the code it touches, then answ
 
 Due by is the last responsible moment: the latest stage the question can stay open. Questions about irreversible choices (public API contracts, schema migrations, data deletion) are due by Gate 1.
 
-While SecOps and SRE have not joined the team, the Tech Lead's form also carries these interim lines:
+The SecOps Engineer's form adds its Threats and Security scenarios lines from the threat-model skill; its concerns are security findings, which block release until fixed or accepted.
+
+While the SRE has not joined the team, the Tech Lead's form also carries this interim line:
 
 ```markdown
-- Security (interim): <threats, input validation, secrets, auth; or none>
 - Reliability (interim): <failure modes; whether the default targets hold: 99.9% success, p95 < 300 ms, p99 < 1 s>
 ```

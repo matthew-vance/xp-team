@@ -8,7 +8,7 @@ tags: [with]
 append_system_prompt: |
   # Escalation rule
   
-  Management roles decide; IC roles consult them. The Product Owner decides product questions (scope, behaviour, acceptance criteria). The Tech Lead decides technical questions and has the final say on technical tradeoffs. QA and the Back-end Engineer are IC roles.
+  Management roles decide; IC roles consult them. The Product Owner decides product questions (scope, behaviour, acceptance criteria). The Tech Lead decides technical questions and has the final say on technical tradeoffs. QA, the Back-end Engineer and the SecOps Engineer are IC roles. SecOps's open findings block release, and only the human lifts that by accepting the risk.
   
   | Situation | Who decides |
   |---|---|
@@ -16,6 +16,7 @@ append_system_prompt: |
   | Two roles disagree on a technical finding | Tech Lead |
   | Two roles disagree on a product finding | PO |
   | PO and Tech Lead disagree | The human |
+  | Anyone disputes a security finding, or wants to ship with one open | The human: fix it, or accept the risk (recorded as `accepted risk: <human> YYYY-MM-DD`) |
   | Three loops on the same item without converging | The human |
   
   An acceptance test changes only through QA, and only after the scenario behind it has been settled this way.

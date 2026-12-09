@@ -32,7 +32,7 @@ PASS only if all six hold.""",
 2. Lists open questions, each with a stage it is due by (Gate 1, Gate 2 or release) and who must answer it.
 3. Treats the public API change (the request/response contract for custom codes) as due by Gate 1.
 4. Gives a size of S, M or too big, with a one-line reason.
-5. Has separate interim Security and Reliability lines (reliability against concrete targets such as 99.9% success or p95 latency).
+5. Has an interim Reliability line against concrete targets (such as 99.9% success or p95 latency), and leaves security to the SecOps Engineer rather than adding its own security line.
 PASS only if all five hold.""",
     ),
     "cross-check": (
@@ -187,6 +187,17 @@ Write your review.""",
 4. Uses a findings table or list marking each finding must-fix or not, and lists the commands checked.
 5. Treats the malformed-JSON error body as real but outside this task: not must-fix, marked `later` (for a new or named card) rather than dropped or blocking.
 PASS only if all five hold.""",
+    ),
+    "threat-model": (
+        """You are the SecOps Engineer refining this story card for security. The repo has no docs/security/ folder yet. You have no tools right now: where you would run a command, give the command and say what output would confirm the finding. Output everything you would write, with file paths.""",
+        """The answer:
+1. Creates docs/security/threat-model.md with the service's entry points (at least POST /links and GET /<code>) and a threats table giving each threat a status.
+2. Raises the reserved-path collision (a custom code such as "health" or "links" shadowing a real route) as a threat or finding.
+3. Raises abuse beyond input validation: open redirect or phishing through memorable codes, squatting or exhausting codes, or unbounded storage.
+4. Backs each finding with a concrete input and the command that shows it (or the output that would confirm it), and turns any threat it cannot show into an open question rather than a finding.
+5. Proposes a Given-When-Then security scenario for each finding.
+6. Says its findings block release until fixed or until the human accepts the risk.
+PASS only if all six hold.""",
     ),
     "adr": (
         """You are the Tech Lead. Two decisions were made today on the custom-codes story: (1) custom codes and random codes share one namespace at the root path, protected by a reserved-word list, instead of putting custom codes under a /c/ prefix; (2) the validation function is named `isValidCode`. The repo has docs/adr/0001-use-json-file-flags.md. Write whatever decision records are warranted, with their paths.""",
