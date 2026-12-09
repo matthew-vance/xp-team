@@ -63,7 +63,7 @@ Main always shows the last approved state. Open `card/*`, `qa/*` and `task/*` br
 
 ## Roadmap
 
-**Done:** the first slice (the four roles above, sixteen practice skills, the human commands and the guard), piloted through Gates 1 to 3 on a sample service.
+**Done:** the first slice (the four roles above, sixteen practice skills, the human commands and the guard), piloted through Gates 1 to 4 on a sample service ([pilot 1](docs/pilot-1.md)).
 
 **More roles.** They join later, in an order not yet set. Until each one joins, someone stands in for it.
 
@@ -96,7 +96,6 @@ Main always shows the last approved state. Open `card/*`, `qa/*` and `task/*` br
 
 - Real GitHub pull requests and reviews, with a bot account for agent commits and branch protection on main.
 - A flag tool in place of the flag file.
-- Gate 4 run as a real release step rather than a checklist.
 
 ## Install
 
