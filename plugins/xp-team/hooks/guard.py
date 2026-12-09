@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 QA = "qa-engineer"
+TEAM_ROLES = {p.stem for p in (Path(__file__).resolve().parent.parent / "agents").glob("*.md")}
 FILE_TOOLS = {"Write", "Edit", "NotebookEdit"}
 
 # ponytail: keyword heuristic for "this shell command writes files". It misses
@@ -97,8 +98,10 @@ def check_file(agent: str | None, tool: str, tool_input: dict, root: Path, confi
             return "Only a human turns a flag on (Gate 4). Leave new flags off."
 
     allowed = config.get("role_paths", {}).get(agent) if agent else None
+    if allowed is None and agent in TEAM_ROLES:
+        allowed = []  # a role that joined after setup writes nothing until the config names its paths
     if allowed is not None and not any(fnmatch.fnmatchcase(rel, glob) for glob in allowed):
-        return f"{agent} may only write {', '.join(allowed) or 'nothing'} in this repo; {rel} is outside that."
+        return f"{agent} may only write {', '.join(allowed) or 'nothing (add it to role_paths in .team/config.json)'} in this repo; {rel} is outside that."
     return None
 
 

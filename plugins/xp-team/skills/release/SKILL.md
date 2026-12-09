@@ -16,8 +16,8 @@ With `--off` this is a rollback: the flag goes off again. Without it, a release.
 1. **Start.** Load `xp-team:board-protocol` and `xp-team:evidence-before-claims`, and follow them. Start as the board protocol says. Find the flag: an argument that names a flag in the flag files is the flag; for a task id, the task's `flag`; for a story id, the flag on its task cards. With `flag: none` there is nothing to release or roll back: say its Gate 3 merge already released it, and stop.
 
 2. **Check it is ready.** List cards with that flag.
-   - Release: every one must be `deployed-off` on main (Gate 3 merged); if any is still `ready` or in flight, name it and stop, since turning the flag on would expose unfinished work. The flag must be off in the flag files.
-   - Rollback: every one must be `released` on main, and the flag on in the flag files; otherwise say what you found and stop.
+   - Release: every one must be `deployed-off` on main (Gate 3 merged); if any is still `ready` or in flight, name it and stop, since turning the flag on would expose unfinished work. The flag must be off in the flag files. Read those cards and their stories for security findings (Author `secops-engineer`) whose status is neither `fixed` nor `accepted risk`; if any is open, name each and what clears it (the fix, or the human accepting the risk) and stop.
+   - Rollback: every one must be `released` on main, and the flag on in the flag files; otherwise say what you found and stop. Open security findings never block a rollback: turning the flag off only removes exposure.
 
    The flag must be listed in no other open branch. If the branch below exists, resume it.
 

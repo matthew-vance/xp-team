@@ -13,6 +13,7 @@ GUARD = ROOT / "plugins/xp-team/hooks/guard.py"
 TEMPLATE = ROOT / "plugins/xp-team/templates/team-config.json"
 
 QA, BE, TL, PO = "qa-engineer", "backend-engineer", "tech-lead", "product-owner"
+SEC = "secops-engineer"
 DISPATCHER = None  # main session: no agent_type
 
 
@@ -164,7 +165,7 @@ class GuardTest(unittest.TestCase):
         card = self.path(".team/board/0007-checkout.md")
         self.check([
             (role, role, "Edit", {"file_path": card, "old_string": "a", "new_string": "b"}, "allow")
-            for role in (PO, TL, QA, BE)
+            for role in (PO, TL, QA, BE, SEC)
         ])
 
     def test_no_push_to_main(self) -> None:
@@ -189,6 +190,9 @@ class GuardTest(unittest.TestCase):
             ("backend writes ci", BE, "Write", {"file_path": self.path(".github/workflows/ci.yml"), "content": "x"}, "deny"),
             ("qa writes server code", QA, "Edit", {"file_path": self.path("src/checkout/service.ts"), "old_string": "a", "new_string": "b"}, "deny"),
             ("po writes code", PO, "Write", {"file_path": self.path("src/x.ts"), "content": "x"}, "deny"),
+            ("secops writes the threat model", SEC, "Write", {"file_path": self.path("docs/security/threat-model.md"), "content": "x"}, "allow"),
+            ("secops writes code", SEC, "Edit", {"file_path": self.path("src/x.ts"), "old_string": "a", "new_string": "b"}, "deny"),
+            ("secops writes ci", SEC, "Write", {"file_path": self.path(".github/workflows/ci.yml"), "content": "x"}, "deny"),
             ("po writes product docs", PO, "Write", {"file_path": self.path("docs/product/vision.md"), "content": "x"}, "allow"),
             ("tech lead writes anywhere else", TL, "Write", {"file_path": self.path(".github/workflows/ci.yml"), "content": "x"}, "allow"),
             ("unlisted agent is not path-limited", "Explore", "Write", {"file_path": self.path("notes.md"), "content": "x"}, "allow"),
@@ -230,6 +234,18 @@ class GuardTest(unittest.TestCase):
             ("scoped backend writes acceptance", "xp-team:backend-engineer", "Write", {"file_path": self.path("acceptance/t/a.test.ts"), "content": "x"}, "deny"),
             ("scoped qa writes acceptance", "xp-team:qa-engineer", "Write", {"file_path": self.path("acceptance/t/a.test.ts"), "content": "x"}, "allow"),
             ("scoped po writes code", "xp-team:product-owner", "Write", {"file_path": self.path("src/x.ts"), "content": "x"}, "deny"),
+        ])
+
+    def test_team_role_missing_from_role_paths_writes_nothing(self) -> None:
+        # A repo set up before a role joined has no role_paths entry for it.
+        config_path = self.repo / ".team/config.json"
+        config = json.loads(config_path.read_text())
+        del config["role_paths"][SEC]
+        config_path.write_text(json.dumps(config))
+        self.check([
+            ("unconfigured secops writes code", SEC, "Write", {"file_path": self.path("src/x.ts"), "content": "x"}, "deny"),
+            ("scoped unconfigured secops", "xp-team:secops-engineer", "Write", {"file_path": self.path("docs/security/t.md"), "content": "x"}, "deny"),
+            ("other agents stay unlimited", "Explore", "Write", {"file_path": self.path("notes.md"), "content": "x"}, "allow"),
         ])
 
     def test_repo_without_config_is_left_alone(self) -> None:

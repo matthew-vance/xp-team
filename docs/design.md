@@ -39,16 +39,16 @@ Every agent preloads three common skills: board-protocol, evidence-before-claims
 | product-manager | Management | Strong | Vision, roadmap, epics, success metrics | Code, tests | gwt-scenarios, refinement-form, escalation-rule | Read-only on code |
 | delivery-lead | Management | Standard | Board flow, RAID log, human digest, retro proposals | Code, story content | flow-metrics, retro | Read-only on code |
 | product-designer | IC | Standard | Flows, design specs, design system docs | Production code | gwt-scenarios, refinement-form | Read-only on code |
-| secops-engineer | IC, findings block release | Strong | Threat models, security criteria, findings, security CI config by PR | Production code | threat-model, gwt-scenarios, refinement-form | Read-only on code |
+| secops-engineer | IC, findings block release | Strong | `docs/security/` (the threat model), security findings on cards, security CI config by PR (later) | Production code, tests, flag state | threat-model, gwt-scenarios, refinement-form, two-axis-review | Read-only on code; probes in scratch copies |
 | sre | IC, budget breach halts features | Standard | SLOs, alert and dashboard IaC, runbooks, postmortems | Flag state | slo-spec, postmortem, refinement-form | Worktree |
 | business-analyst | IC | Standard | KPI definitions, event specs on cards, analysis | Code | analytics-events, gwt-scenarios | Read-only on code |
 | technical-writer | IC | Standard | Docs, READMEs, release notes, glossary | Code, tests | docs-update, adr | Docs paths only |
 
-"Writes" is enforced by path rules in the plugin hook (see Guardrails), not only by the prompt. The first four rows are the first slice.
+"Writes" is enforced by path rules in the plugin hook (see Guardrails), not only by the prompt. The first four rows are the first slice; secops-engineer joined after pilot 1. A plugin role with no `role_paths` entry, as in a repo set up before it joined, writes nothing.
 
 ## Shared practice skills
 
-About twenty skills hold the practices more than one role reuses. They are model-invoked: a role agent preloads them through its `skills` field. Sixteen are built for the first slice; the rest wait until their roles join.
+About twenty skills hold the practices more than one role reuses. They are model-invoked: a role agent preloads them through its `skills` field. Sixteen are built for the first slice, and threat-model came with SecOps; the rest wait until their roles join.
 
 | Skill | What it holds | Used by | First slice |
 | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ About twenty skills hold the practices more than one role reuses. They are model
 | schema-evolution | Expand and contract migrations, backward and forward compatibility, numbered scripts | Back-end, Data | Yes |
 | adr | When to write an architecture decision record and its template | Tech Lead, Writer | Yes |
 | flag-lifecycle | Flags with an owner, an expiry and a removal task; tests run with the flag on and off | Tech Lead, DevOps, engineers | Later |
-| threat-model | Lightweight threat modelling per epic and security acceptance criteria | SecOps | Later |
+| threat-model | Lightweight threat modelling per story in one living `docs/security/threat-model.md`, security findings that block release, and security scenarios | SecOps | Added after pilot 1 ([ADR 0013](adr/0013-let-secops-findings-block-release.md)) |
 | slo-spec | SLIs, SLOs, error budgets and alert rules as IaC | SRE | Later |
 | postmortem | Blameless postmortem template and root-cause routine | SRE, Delivery Lead | Later |
 | analytics-events | Event specs and KPI definitions attached to stories | BA, Front-end | Later |
@@ -85,12 +85,12 @@ Ten commands start every flow, and only a human can start them. Each is a skill 
 | --- | --- | --- | --- |
 | /setup-team | Runs once per repo, and finishes a partial setup. Asks one question at a time, then writes `.team/config.json`, `docs/product/personas.md`, the board folders and a CLAUDE.md block on a `setup/xp-team` branch the human merges | None | Yes |
 | /intake | A grilling session: the PO and Tech Lead prepare rounds, the human answers, until the card has a Shared understanding block the human confirms; the Tech Lead cross-checks it (standing in for the PM) | PO, Tech Lead | Yes |
-| /refine | Runs one card to Gate 1. A card a human wrote alone gets the grilling session first. Then refinement forms (QA and the Tech Lead's interim lines only for a small, settled story; PO, Tech Lead and QA otherwise), cross-checks of every finding, a capped revise loop, and a closing grilling round on human-only questions | PO, TL, QA | Yes |
+| /refine | Runs one card to Gate 1. A card a human wrote alone gets the grilling session first. Then refinement forms (QA, SecOps and the Tech Lead's size and interim reliability line for a small, settled story; PO, Tech Lead, QA and SecOps otherwise), cross-checks of every finding, a capped revise loop, and a closing grilling round on human-only questions | PO, TL, QA, SecOps | Yes |
 | /breakdown | Breaks a Gate-1-approved story into task cards with QA's pending acceptance tests, ending at Gate 2 ([ADR 0009](adr/0009-add-a-breakdown-command.md)) | TL, Back-end, QA, PO | Yes |
 | /gate | Shows the checklist for Gate 1, 2, 3 or 4 with the evidence filled in, then names the exact `scripts/merge-pr` command that approves it | None (reads only) | Gates 1 to 3 |
 | /pickup | Picks the next ready task in pull order, has QA delete its `PENDING` mark, and starts the implementer in a fresh worktree | QA, implementer | Yes |
-| /review | Runs the spec and standards reviews in parallel fresh contexts, records both, and drives the capped fix loop to Gate 3 | QA, TL, implementer | Yes |
-| /release | Prepares a `release/<flag>` branch for Gate 4: every card with the flag set to `released`, and the PR record with the rollback. The human commits the flag-on change and merges it. With `--off` it prepares `rollback/<flag>` the same way, moving the cards back to `deployed-off`; it takes a flag name or a story or task id ([ADR 0012](adr/0012-prepare-releases-with-a-command.md)) | None | Yes |
+| /review | Runs the spec, standards and security reviews in parallel fresh contexts, records each, and drives the capped fix loop to Gate 3 | QA, TL, SecOps, implementer | Yes |
+| /release | Prepares a `release/<flag>` branch for Gate 4, refusing while a security finding on its cards is open: every card with the flag set to `released`, and the PR record with the rollback. The human commits the flag-on change and merges it. With `--off` it prepares `rollback/<flag>` the same way, moving the cards back to `deployed-off`; it takes a flag name or a story or task id ([ADR 0012](adr/0012-prepare-releases-with-a-command.md)) | None | Yes |
 | /digest | Lists what waits on the human, stalled cards and time spent at each gate | Delivery Lead | Simple version |
 | /team | A router: reads the board and says which command to run next | None | Yes |
 | /retro | Turns the period's mistakes into proposed checks and standards for the human to accept | Delivery Lead | Later |
@@ -184,7 +184,7 @@ The linchpin is identity. Agents commit as a separate identity, never as the hum
 | Each role writes only its own paths | One path map per role, read from `.team/config.json` | Review of every change at its gate |
 | Fewer than 3 task branches at once | None | /pickup refuses when 2 `task/*` branches are open |
 | Loops stop and go to the human | None | `maxTurns` on each implementer, plus fix rounds counted in the ledger (5 at most) |
-| SecOps findings block release (later) | None | A required security check |
+| SecOps findings block release | None: /release refuses while a finding is open, and only the human records an accepted risk | The Gate 4 checklist (Gate 3 for `flag: none`) lists open security findings, and the human's merge is the gate |
 | Error budget spent halts flag-ons (later) | None | The SRE sets a budget flag the flag-on check reads |
 
 Three details matter for the hook design:
@@ -213,7 +213,7 @@ Back-end is the first engineer (decided 2026-12-05). Its acceptance tests sit at
 | Missing role | Stand-in for the slice |
 | --- | --- |
 | Product Manager | The Tech Lead checks intake outlines |
-| SecOps and SRE | The refinement form has security and reliability fields; the Tech Lead fills them and marks them interim |
+| SRE | The refinement form has a reliability field; the Tech Lead fills it and marks it interim. SecOps joined after pilot 1 and owns security |
 | Delivery Lead | The dispatcher runs flow; /digest is a plain board query |
 | DevOps | The sample service's `scripts/ci`, `scripts/merge-pr` and flag file are set up by hand |
 | Technical Writer, BA, Designer, Data | Out of scope; the Back-end agent writes API docs as part of done |

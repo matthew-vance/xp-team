@@ -12,6 +12,7 @@ Status: early. The first slice runs **entirely locally**. A pull request is a br
 | Tech Lead | management | breakdown into tasks, technical decisions, standards review |
 | QA Engineer | IC | acceptance tests at the ports, spec review |
 | Back-end Engineer | IC | test-driven implementation of one task at a time |
+| SecOps Engineer | IC, findings block release | the threat model, security findings, security review |
 
 Each role is a subagent with its own practice skills preloaded (grilling, cross-check, task breakdown, hexagonal boundaries, TDD, two-axis review and more). Role agents never call each other: the main session runs the flow and calls them.
 
@@ -20,11 +21,11 @@ Each role is a subagent with its own practice skills preloaded (grilling, cross-
 | Step | Command | Ends at |
 |---|---|---|
 | Rough idea to a story card, through a grilling session with you | `/xp-team:intake <idea>` | card branch |
-| Refinement by PO, Tech Lead and QA, with every finding cross-checked by a second role | `/xp-team:refine <card id>` | **Gate 1**: you approve the story |
+| Refinement by PO, Tech Lead, QA and SecOps, with every finding cross-checked by a second role | `/xp-team:refine <card id>` | **Gate 1**: you approve the story |
 | Task cards, plus QA's acceptance tests, written first and pending | `/xp-team:breakdown <story id>` | **Gate 2**: you approve the tests |
 | The next ready task, implemented test-first in its own worktree | `/xp-team:pickup [task id]` | task branch |
-| Spec review (QA) and standards review (Tech Lead), with a capped fix loop | `/xp-team:review <task id>` | **Gate 3**: you approve the code, which deploys with its flag off |
-| A release branch for the flag; you commit the flag-on change and merge it | `/xp-team:release <id or flag>` | **Gate 4**: release |
+| Spec review (QA), standards review (Tech Lead) and security review (SecOps), with a capped fix loop | `/xp-team:review <task id>` | **Gate 3**: you approve the code, which deploys with its flag off |
+| A release branch for the flag, refused while a security finding is open; you commit the flag-on change and merge it | `/xp-team:release <id or flag>` | **Gate 4**: release |
 | A rollback branch; you commit the flag-off change and merge it | `/xp-team:release --off <id or flag>` | **Gate 4**: rollback |
 
 Supporting commands:
@@ -44,6 +45,7 @@ Everything lives in the repo or, for cards, the tracker you choose, so any later
 - PR records: `.team/prs/<branch>.md`
 - Task ledgers: `.team/ledger/<task id>.md`
 - Personas: `docs/product/personas.md`
+- Threat model: `docs/security/threat-model.md`
 - Config: `.team/config.json`
 
 Main always shows the last approved state. Open `card/*`, `qa/*` and `task/*` branches show the work in flight, each in its own worktree under `.claude/worktrees/`.
@@ -63,7 +65,7 @@ Main always shows the last approved state. Open `card/*`, `qa/*` and `task/*` br
 
 ## Roadmap
 
-**Done:** the first slice (the four roles above, sixteen practice skills, the human commands and the guard), piloted through Gates 1 to 4 on a sample service ([pilot 1](docs/pilot-1.md)).
+**Done:** the first slice (the four roles above, sixteen practice skills, the human commands and the guard), piloted through Gates 1 to 4 on a sample service ([pilot 1](docs/pilot-1.md)). Then the SecOps Engineer and the threat-model skill ([ADR 0013](docs/adr/0013-let-secops-findings-block-release.md)).
 
 **More roles.** They join later, in an order not yet set. Until each one joins, someone stands in for it.
 
@@ -71,7 +73,6 @@ Main always shows the last approved state. Open `card/*`, `qa/*` and `task/*` br
 |---|---|---|---|
 | Product Manager | management | vision, roadmap, epics, success metrics | the Tech Lead checks intake outlines |
 | Delivery Lead | management | board flow, RAID log, the human digest, retro proposals | the dispatcher runs the flow; `/xp-team:digest` is a plain board query |
-| SecOps Engineer | IC, findings block release | threat models, security criteria, security CI config | the Tech Lead fills interim security notes at refinement |
 | SRE | IC, a budget breach halts features | SLOs, alert and dashboard IaC, runbooks, postmortems | the Tech Lead fills interim reliability notes at refinement |
 | DevOps Engineer | IC | pipelines, IaC, flag definitions and tooling | the repo's `scripts/ci` and flag file, set up by hand |
 | Front-end Engineer | IC | client code, unit and component tests, client instrumentation | none (back-end only so far) |
@@ -85,7 +86,6 @@ Main always shows the last approved state. Open `card/*`, `qa/*` and `task/*` br
 | Skill | What it holds |
 |---|---|
 | flag-lifecycle | flags with an owner, an expiry and a removal task |
-| threat-model | lightweight threat modelling per epic, with security acceptance criteria |
 | slo-spec | SLIs, SLOs, error budgets and alert rules as IaC |
 | postmortem | a blameless postmortem template and root-cause routine |
 | analytics-events | event specs and KPI definitions attached to stories |

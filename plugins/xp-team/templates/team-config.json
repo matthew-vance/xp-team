@@ -11,6 +11,7 @@
     "product-owner": ["docs/product/*", ".team/board/*"],
     "tech-lead": ["*"],
     "qa-engineer": ["acceptance/*", ".team/board/*"],
-    "backend-engineer": ["src/*", "migrations/*", "docs/api/*", "package.json", "package-lock.json", ".team/ledger/*", ".team/board/*"]
+    "backend-engineer": ["src/*", "migrations/*", "docs/api/*", "package.json", "package-lock.json", ".team/ledger/*", ".team/board/*"],
+    "secops-engineer": ["docs/security/*", ".team/board/*"]
   }
 }

@@ -1,12 +1,12 @@
 ---
 name: two-axis-review
-description: The xp-team spec review (QA) and standards review (Tech Lead) of an implementation branch. Use when reviewing a task branch before Gate 3.
+description: The xp-team spec review (QA), standards review (Tech Lead) and security review (SecOps) of an implementation branch. Use when reviewing a task branch before Gate 3.
 user-invocable: false
 ---
 
 # Two-axis review
 
-Every implementation gets two reviews, run in separate contexts and never merged into one: the spec review asks "does it do what the task says?" and the standards review asks "is it built right?". They can disagree; both go to the human.
+Every implementation gets two reviews, run in separate contexts and never merged into one: the spec review asks "does it do what the task says?" and the standards review asks "is it built right?". The SecOps Engineer adds a third, the security review: "can it be used against us or our users?". They can disagree; all go to the human.
 
 ## Your inputs
 
@@ -28,10 +28,19 @@ The task card, the branch (`git diff main...task/<task id>`), the ledger with it
 - The ledger was kept as the work went: its first commit precedes the first code commit, and each ticked step names its commit. Test-first shows in the history: each unit test arrives in a `Red:` commit of test files only, before the code that passes it, and fails when run on a scratch copy of that commit. A ledger written after the fact, or a unit test landing with its code and no ruling, is a finding.
 - Commits are small with messages that explain why; schema changes follow expand and contract; nothing touches paths outside the task's ports without a ruling.
 
+## Security review (secops-engineer)
+
+- Walk the threat model's per-story questions (`xp-team:threat-model`) against the diff, not the card: every new input, where it ends up, who can reach it, what it costs, what it discloses.
+- Probe it running, in a scratch copy, with hostile input: the attacks the card's security scenarios name, and the ones they missed. Each finding gives the command and its output.
+- The threats this story added to `docs/security/threat-model.md` are mitigated in the code or still open; update their Status on the branch.
+- No secret, credential or personal data in code, logs or errors; no new dependency without a ruling.
+
+A must-fix security finding is recorded on the task card's Findings table with Author `secops-engineer`, so it blocks release until fixed or until the human accepts the risk.
+
 ## Output
 
 ```markdown
-## <Spec | Standards> review (<role>)
+## <Spec | Standards | Security> review (<role>)
 
 Verdict: approve | changes needed
 
